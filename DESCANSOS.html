@@ -37,11 +37,11 @@
             --danger: #ef4444;
 
             /* Colores claros para cuadrante laboral */
-            --cal-trabajo-bg: rgba(254, 240, 138, 0.22);
+            --cal-trabajo-bg: rgba(254, 240, 138, 0.24);
             --cal-trabajo-border: #facc15;
             --cal-trabajo-text: #fef08a;
 
-            --cal-descanso-bg: rgba(187, 247, 208, 0.20);
+            --cal-descanso-bg: rgba(187, 247, 208, 0.22);
             --cal-descanso-border: #4ade80;
             --cal-descanso-text: #bbf7d0;
 
@@ -49,10 +49,34 @@
             --radius-md: 12px;
             --radius-lg: 18px;
             --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
-            --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+            --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.72);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body, * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.28) var(--bg-elevated);
+        }
+
+        *::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: var(--bg-elevated);
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.28);
+            border: 2px solid var(--bg-elevated);
+            border-radius: 999px;
+        }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.45);
+        }
         
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -120,16 +144,23 @@
             border: 1px solid var(--border-strong);
             padding: 6px 14px;
             border-radius: 30px;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: nowrap;
+            white-space: nowrap;
         }
 
         .year-selector-pill label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             color: var(--text-secondary);
             font-size: 0.82rem;
             font-weight: 600;
             margin: 0;
+            white-space: nowrap;
+            flex: 0 0 auto;
         }
 
         .year-selector-pill select {
@@ -141,6 +172,10 @@
             cursor: pointer;
             font-size: 0.95rem;
             font-family: inherit;
+            width: auto;
+            max-width: none;
+            flex: 0 0 auto;
+            white-space: nowrap;
         }
 
         .year-selector-pill select option {
@@ -259,6 +294,7 @@
 
         .val-vac { color: #60a5fa; }
         .val-ap { color: #fbbf24; }
+        .val-neg { color: #f87171 !important; }
         .val-horas-pos { color: #34d399; }
         .val-horas-neg { color: #f87171; }
         .val-prev { color: #c084fc; }
@@ -502,10 +538,27 @@
             border-radius: var(--radius-lg);
             width: 100%;
             max-width: 680px;
-            max-height: 90vh;
+            max-height: 92vh;
             overflow-y: auto;
             border: 1px solid var(--border-strong);
             box-shadow: var(--shadow-lg);
+        }
+
+        #modal-planificacion { padding: 1vh 1vw; }
+
+        #modal-planificacion .modal-content {
+            display: flex;
+            flex-direction: column;
+            width: 98vw;
+            max-width: 98vw;
+            height: 95vh;
+            max-height: 95vh;
+            overflow: hidden;
+        }
+
+        #modal-calendario-laboral .modal-content {
+            overflow: visible;
+            max-height: none;
         }
 
         .modal-title {
@@ -603,22 +656,192 @@
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-sm);
-            padding: 12px 14px;
-            margin-bottom: 8px;
+            padding: 10px;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+            min-width: 0;
         }
 
         .plan-item.plan-concedido { border-left: 4px solid var(--primary); }
         .plan-item.plan-denegado { border-left: 4px solid var(--danger); opacity: 0.75; }
         .plan-item.plan-tramite { border-left: 4px solid var(--accent-amber); }
+        .plan-item.plan-alternate-impar { background: rgba(16, 185, 129, 0.07); }
+        .plan-item.plan-alternate-par { background: rgba(245, 158, 11, 0.07); }
 
-        .plan-actions-group {
+        .plan-item-topline {
             display: flex;
-            gap: 6px;
             align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .plan-item-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1 1 auto;
+            flex-wrap: nowrap;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .plan-item-info > .prioridad-badge,
+        .plan-item-info > strong,
+        .plan-item-info > .plan-item-type,
+        .plan-item-info > .estado-badge {
+            flex: 0 0 auto;
+        }
+
+        .plan-item-type {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .plan-priority-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+
+        .plan-priority-actions .btn-icon,
+        .plan-status-controls .btn-action,
+        .plan-status-controls .btn-icon {
+            flex-shrink: 0;
+        }
+
+        .plan-status-controls {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .plan-status-controls .btn-action {
+            padding: 5px 6px;
+            font-size: 0.72rem;
+            white-space: nowrap;
+        }
+
+        .plan-status-controls .btn-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .plan-item-detail {
+            max-width: 140px;
+            min-width: 0;
+            flex: 0 1 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            white-space: nowrap;
+        }
+
+        .plan-priority-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        .plan-priority-control input {
+            width: 52px;
+            height: 28px;
+            padding: 2px 6px;
+            font-size: 0.78rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .planificacion-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .planificacion-columna {
+            min-width: 0;
+        }
+
+        .planificacion-columna h5 {
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            margin-bottom: 8px;
+        }
+
+        .planificacion-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .resumen-peticiones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 5px 0 8px;
+        }
+
+        .resumen-peticion {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border: 1px solid;
+            border-radius: 7px;
+            font-size: 0.8rem;
+        }
+
+        .resumen-peticion.resumen-impar {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #a7f3d0;
+        }
+
+        .resumen-peticion.resumen-par {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #fde68a;
+        }
+
+        .proximo-dia-libre {
+            display: none;
+        }
+
+        .prioridad-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(99, 102, 241, 0.22);
+            color: #c7d2fe;
+            border: 1px solid rgba(99, 102, 241, 0.45);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-right: 6px;
+        }
+
+        .resumen-cierre-cal {
+            background: rgba(59, 130, 246, 0.10);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            font-size: 0.84rem;
         }
 
         /* =========================================
@@ -628,9 +851,9 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
+            width: 100%;
         }
 
-        /* Fila 1: Controles de navegación centrados */
         .cal-nav-center-row {
             display: flex;
             justify-content: center;
@@ -643,35 +866,39 @@
         }
 
         .cal-month-title {
-            font-size: 1.1rem;
+            font-size: 1.12rem;
             font-weight: 800;
-            min-width: 150px;
+            min-width: 170px;
             text-align: center;
             color: var(--text-primary);
         }
 
-        /* Fila 2: Botones directos Ene - Dic */
+        /* Fila 2: Botones directos Ene - Dic ocupando el 100% del ancho */
         .cal-months-bar {
             display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 5px;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 6px;
+            width: 100%;
         }
 
         .btn-mes-quick {
             background: var(--bg-elevated);
             border: 1px solid var(--border-subtle);
             color: var(--text-secondary);
-            padding: 6px 4px;
-            border-radius: 6px;
-            font-size: 0.75rem;
+            padding: 8px 4px;
+            border-radius: 7px;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             text-align: center;
-            transition: all 0.15s;
+            width: 100%;
+            font-family: inherit;
+            transition: all 0.15s ease;
         }
         .btn-mes-quick:hover {
             background: var(--bg-hover);
             color: var(--text-primary);
+            border-color: var(--border-strong);
         }
         .btn-mes-quick.active-mes {
             background: var(--primary);
@@ -679,7 +906,6 @@
             border-color: var(--primary);
         }
 
-        /* Fila 3: Botones indicadores de seleccionados */
         .cal-selection-bar {
             display: flex;
             gap: 12px;
@@ -723,11 +949,16 @@
             border: 1px solid currentColor;
         }
 
-        /* Fila 4: Información de turnos */
+        .badge-count.negativo {
+            color: #f87171 !important;
+            border-color: #ef4444 !important;
+            background: rgba(239, 68, 68, 0.18);
+        }
+
         .cal-legend-row {
             display: flex;
-            gap: 16px;
-            padding: 7px 14px;
+            gap: 18px;
+            padding: 8px 14px;
             background: var(--bg-surface);
             border-left: 3px solid var(--primary);
             border-radius: 6px;
@@ -761,15 +992,15 @@
             border: 1px solid #22c55e;
         }
 
-        /* Contenedor de altura fija para el calendario */
+        /* Contenedor de altura fija sin overflow:hidden para no recortar popovers */
         .cal-table-fixed {
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
             background: var(--bg-surface);
-            height: 455px;
+            height: 492px;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            position: relative;
         }
 
         .cal-table {
@@ -801,7 +1032,7 @@
         }
 
         .cal-table tbody tr {
-            height: 62px;
+            height: 68px;
         }
 
         .cal-table td {
@@ -818,15 +1049,17 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            gap: 2px;
             cursor: pointer;
             border-radius: 7px;
             border: 1px solid var(--border-subtle);
             transition: filter 0.12s ease, border-color 0.12s ease;
             user-select: none;
+            overflow: hidden;
         }
 
         .cal-cell:hover {
-            filter: brightness(1.18);
+            filter: brightness(1.16);
             border-color: var(--primary);
         }
 
@@ -842,15 +1075,15 @@
         }
 
         .sem-impar {
-            background: rgba(254, 240, 138, 0.14);
+            background: rgba(254, 240, 138, 0.16);
             color: #fef08a;
-            border: 1px solid rgba(250, 204, 21, 0.35);
+            border: 1px solid rgba(250, 204, 21, 0.4);
         }
 
         .sem-par {
-            background: rgba(187, 247, 208, 0.14);
+            background: rgba(187, 247, 208, 0.16);
             color: #bbf7d0;
-            border: 1px solid rgba(74, 222, 128, 0.35);
+            border: 1px solid rgba(74, 222, 128, 0.4);
         }
 
         .cell-trabajo {
@@ -866,7 +1099,7 @@
         }
 
         .cell-otro-mes {
-            opacity: 0.22;
+            opacity: 0.25;
         }
 
         .cell-vacaciones {
@@ -884,34 +1117,63 @@
             justify-content: space-between;
             align-items: center;
             font-weight: 800;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
+            line-height: 1.1;
+        }
+
+        .cal-day-tags {
+            display: flex;
+            align-items: center;
+            gap: 3px;
         }
 
         .tag-descanso-tipo {
-            font-size: 0.62rem;
+            font-size: 0.6rem;
             font-weight: 800;
             padding: 1px 4px;
             border-radius: 3px;
         }
         .tag-vac { background: #2563eb; color: #eff6ff; }
         .tag-ap { background: #d97706; color: #fffbeb; }
+        .tag-evt { background: #7c3aed; color: #f5f3ff; }
 
-        /* DESPLEGABLE FLOTANTE AL PULSAR UN DÍA */
+        .cal-evento-line {
+            font-size: 0.63rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background: rgba(15, 23, 42, 0.65);
+            color: #e9d5ff;
+            padding: 1px 4px;
+            border-radius: 3px;
+            border-left: 2px solid #a855f7;
+        }
+
+        .cal-nota-line {
+            font-size: 0.6rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #fde68a;
+            opacity: 0.95;
+        }
+
+        /* DESPLEGABLE FLOTANTE FIJADO AL VIEWPORT PARA NO RECORTARSE NUNCA */
         .day-popover {
-            position: absolute;
-            z-index: 60;
-            bottom: 105%;
-            left: 50%;
-            transform: translateX(-50%);
+            position: fixed;
+            z-index: 5000;
             background: #0f172a;
             border: 1px solid var(--border-strong);
             border-radius: var(--radius-md);
-            padding: 8px;
+            padding: 10px;
             box-shadow: var(--shadow-lg);
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            min-width: 185px;
+            gap: 6px;
+            width: 245px;
+            max-height: 85vh;
+            overflow-y: auto;
         }
 
         .day-popover button {
@@ -919,19 +1181,54 @@
             color: var(--text-primary);
             border: 1px solid var(--border-subtle);
             border-radius: 6px;
-            padding: 6px 10px;
-            font-size: 0.78rem;
+            padding: 6px 9px;
+            font-size: 0.76rem;
             text-align: left;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             font-weight: 600;
+            font-family: inherit;
         }
 
         .day-popover button:hover {
             background: var(--bg-hover);
             border-color: var(--primary);
+        }
+
+        .popover-row-inline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 4px 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+
+        .popover-row-inline input {
+            height: 26px;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+        }
+
+        .popover-row-inline input[type="number"] {
+            width: 54px;
+            font-family: 'JetBrains Mono', monospace;
+            text-align: center;
+        }
+
+        .popover-section-title {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-top: 4px;
         }
 
         /* NOTIFICACIONES Y CARGA */
@@ -969,7 +1266,7 @@
             padding: 14px 20px;
             border-radius: var(--radius-sm);
             color: white;
-            z-index: 4000;
+            z-index: 6000;
             box-shadow: var(--shadow-lg);
             font-weight: 600;
             font-size: 0.88rem;
@@ -991,14 +1288,57 @@
         @media (max-width: 900px) {
             .form-row { grid-template-columns: 1fr; }
             .status-grid { grid-template-columns: repeat(2, 1fr); }
-            .cal-months-bar { grid-template-columns: repeat(6, 1fr); }
+            .cal-months-bar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
         }
         @media (max-width: 768px) {
             .status-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: minmax(0, 1fr); }
+            [style*="grid-template-columns"] {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
             .header-content { flex-direction: column; text-align: center; }
             .table-container { border: none; }
             table { min-width: 100%; }
             #tabla-solicitudes { min-width: 1100px; }
+            .planificacion-grid { grid-template-columns: 1fr; }
+            body,
+            .container {
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+            .container { padding: 18px 12px 40px; }
+            #app,
+            .card,
+            .status-card,
+            .form-row > * {
+                max-width: 100%;
+                min-width: 0;
+            }
+            .proximo-dia-libre {
+                display: block;
+                margin-bottom: 16px;
+                padding: 16px;
+                background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(59, 130, 246, 0.12));
+                border: 1px solid rgba(16, 185, 129, 0.4);
+                border-radius: var(--radius-md);
+            }
+            .proximo-dia-libre h2 {
+                font-size: 1rem;
+                margin-bottom: 6px;
+            }
+            .proximo-dia-libre p {
+                color: var(--text-secondary);
+                font-size: 0.9rem;
+            }
+            .notification {
+                right: 16px;
+                left: 16px;
+                max-width: calc(100vw - 32px);
+            }
+            .notification span { min-width: 0; }
+            #modal-planificacion {
+                display: none !important;
+            }
         }
     </style>
 </head>
@@ -1042,6 +1382,8 @@
         </div>
         
         <div id="app" class="hidden">
+            <section id="proximo-dia-libre" class="proximo-dia-libre" aria-live="polite"></section>
+
             <!-- STATUS TOP GRID -->
             <div class="status-grid">
                 <div class="status-card card-vac">
@@ -1207,7 +1549,7 @@
 
     <!-- MODAL PLANIFICACIÓN ANUAL -->
     <div id="modal-planificacion" class="modal">
-        <div class="modal-content" style="max-width: 890px;">
+        <div class="modal-content">
             <div class="modal-title">
                 <span><i class="fas fa-calendar-check" style="color:var(--accent-amber); margin-right:8px;"></i> Planificación Anual (<span id="plan-anio-display"></span>)</span>
                 <div style="display:flex; align-items:center; gap:8px;">
@@ -1233,33 +1575,7 @@
                 </div>
             </div>
 
-            <div style="background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:16px; margin-bottom:18px;">
-                <h4 style="font-size:0.9rem; margin-bottom:12px; color:var(--text-primary);">Añadir Día Solicitado</h4>
-                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:10px; align-items:end;">
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label for="plan-tipo">Tipo:</label>
-                        <select id="plan-tipo">
-                            <option value="vacaciones">Vacaciones</option>
-                            <option value="asuntos-propios">Asuntos Propios</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label for="plan-fecha">Fecha:</label>
-                        <input type="date" id="plan-fecha">
-                    </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label for="plan-estado-inicial">Estado:</label>
-                        <select id="plan-estado-inicial">
-                            <option value="En Trámite">En Trámite</option>
-                            <option value="Concedido">Concedido</option>
-                            <option value="Denegado">Denegado</option>
-                        </select>
-                    </div>
-                    <button onclick="agregarItemPlanificacion()" class="btn btn-primary" style="height:42px;">
-                        <i class="fas fa-plus"></i> Añadir
-                    </button>
-                </div>
-            </div>
+            <div id="resumen-tras-calendario" class="resumen-cierre-cal hidden"></div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <h4 style="font-size:0.9rem; color:var(--text-secondary);">Días Solicitados (<span id="plan-contador">0</span>)</h4>
@@ -1270,7 +1586,16 @@
                 </div>
             </div>
 
-            <div class="historial-list" id="lista-planificacion" style="max-height: 340px;"></div>
+            <div class="planificacion-grid" id="lista-planificacion">
+                <section class="planificacion-columna">
+                    <h5>Vacaciones</h5>
+                    <div class="planificacion-lista" id="lista-planificacion-vacaciones"></div>
+                </section>
+                <section class="planificacion-columna">
+                    <h5>Asuntos Propios</h5>
+                    <div class="planificacion-lista" id="lista-planificacion-asuntos-propios"></div>
+                </section>
+            </div>
 
             <div class="modal-actions">
                 <button onclick="cerrarPlanificacion()" class="btn btn-secondary">Cerrar</button>
@@ -1280,7 +1605,7 @@
 
     <!-- MODAL CALENDARIO LABORAL -->
     <div id="modal-calendario-laboral" class="modal">
-        <div class="modal-content" style="max-width: 1020px; width:96%;">
+        <div class="modal-content" style="max-width: 1060px; width:96%;">
             <div class="modal-title">
                 <span><i class="fas fa-calendar-days" style="color:#38bdf8; margin-right:8px;"></i> Calendario Laboral (<span id="cal-anio-display">2027</span>)</span>
                 <button type="button" onclick="cerrarCalendarioLaboral()" class="btn-icon"><i class="fas fa-times"></i></button>
@@ -1289,22 +1614,22 @@
             <div class="cal-layout">
                 <!-- Fila 1: Navegación centrada -->
                 <div class="cal-nav-center-row">
-                    <button onclick="cambiarMesCalendario(-1)" class="btn btn-secondary btn-small" title="Mes Anterior">
+                    <button type="button" id="btn-cal-prev" class="btn btn-secondary btn-small" title="Mes Anterior">
                         <i class="fas fa-chevron-left"></i> Anterior
                     </button>
                     <div class="cal-month-title" id="cal-mes-nombre">Enero 2027</div>
-                    <button onclick="cambiarMesCalendario(1)" class="btn btn-secondary btn-small" title="Mes Siguiente">
+                    <button type="button" id="btn-cal-next" class="btn btn-secondary btn-small" title="Mes Siguiente">
                         Siguiente <i class="fas fa-chevron-right"></i>
                     </button>
                 </div>
 
-                <!-- Fila 2: Botones directos de meses Ene - Dic -->
+                <!-- Fila 2: Botones directos de meses Ene - Dic ocupando el 100% del ancho -->
                 <div class="cal-months-bar" id="cal-barra-meses"></div>
 
-                <!-- Fila 3: Indicadores de seleccionados -->
+                <!-- Fila 3: Indicadores de restantes (permite negativos en rojo) -->
                 <div class="cal-selection-bar">
                     <span style="font-size:0.8rem; font-weight:700; color:var(--text-secondary);">
-                        <i class="fas fa-list-check"></i> Seleccionados:
+                        <i class="fas fa-list-check"></i> Disponibles / Balance:
                     </span>
                     <div class="cal-btn-status btn-status-vac">
                         <i class="fas fa-umbrella-beach"></i> Vacaciones: <span class="badge-count" id="count-cal-vac">0</span>
@@ -1327,7 +1652,7 @@
                 </div>
 
                 <!-- Cuadrícula de tamaño fijo -->
-                <div class="cal-table-fixed" style="position:relative;">
+                <div class="cal-table-fixed">
                     <table class="cal-table">
                         <thead>
                             <tr>
@@ -1347,7 +1672,7 @@
             </div>
 
             <div class="modal-actions" style="margin-top:14px;">
-                <button onclick="cerrarCalendarioLaboral()" class="btn btn-secondary">Volver a la Planificación</button>
+                <button type="button" onclick="cerrarCalendarioLaboral()" class="btn btn-secondary">Volver a la Planificación</button>
             </div>
         </div>
     </div>
@@ -1543,9 +1868,10 @@
         auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
         
         let USER_ID = null; 
-        let datos = { configuraciones: {}, solicitudes: [], horas: [], permutas: [], incidencias: [], planificaciones: [] };
+        let datos = { configuraciones: {}, solicitudes: [], horas: [], permutas: [], incidencias: [], planificaciones: [], eventosCalendario: {} };
         const anioActual = new Date().getFullYear();
         let anioActivo = anioActual;
+        let anioPlanificacion = anioActual + 1;
         let filtroActual = 'todos';
 
         const DIAS_VACACIONES_DEFAULT = 4;
@@ -1554,6 +1880,8 @@
         let calYear = 2027;
         let calMonth = 0; // 0 = Enero
         let activePopoverDay = null;
+        let mostrarResumenCierreCalendario = false;
+        let listenersInitialized = false;
 
         const dom = {
             loading: document.getElementById('loading'),
@@ -1625,7 +1953,6 @@
                 const today = new Date().toISOString().split('T')[0];
                 dom.inpFecha.value = today;
                 dom.inpFechaOp.value = today;
-                document.getElementById('plan-fecha').value = today;
                 cargarDatos(); 
                 setupListeners();
             } else {
@@ -1639,7 +1966,7 @@
                 if (snap.exists()) {
                     datos = snap.val();
                 } else {
-                    datos = { configuraciones: {}, solicitudes: [], horas: [], permutas: [], incidencias: [], planificaciones: [] };
+                    datos = { configuraciones: {}, solicitudes: [], horas: [], permutas: [], incidencias: [], planificaciones: [], eventosCalendario: {} };
                 }
                 comprobarEstructura();
                 renderTodo();
@@ -1656,6 +1983,7 @@
             if (!datos.incidencias) datos.incidencias = [];
             if (!datos.planificaciones) datos.planificaciones = [];
             if (!datos.configuraciones) datos.configuraciones = {};
+            if (!datos.eventosCalendario || typeof datos.eventosCalendario !== 'object') datos.eventosCalendario = {};
 
             datos.solicitudes.forEach(s => {
                 s.computo = parseInt(s.computo);
@@ -1705,6 +2033,9 @@
         // 3. LISTENERS
         // =========================================
         function setupListeners() {
+            if (listenersInitialized) return;
+            listenersInitialized = true;
+
             dom.selGlobal.addEventListener('change', e => { 
                 anioActivo = parseInt(e.target.value); 
                 renderUI(); 
@@ -1753,10 +2084,24 @@
                 document.getElementById('edit-group-horas').classList.toggle('hidden', e.target.value !== 'horas');
             });
 
+            document.getElementById('btn-cal-prev').addEventListener('click', (e) => {
+                e.stopPropagation();
+                cambiarMesCalendario(-1);
+            });
+
+            document.getElementById('btn-cal-next').addEventListener('click', (e) => {
+                e.stopPropagation();
+                cambiarMesCalendario(1);
+            });
+
             document.addEventListener('click', (e) => {
                 if (activePopoverDay && !e.target.closest('.day-popover') && !e.target.closest('.cal-cell')) {
                     cerrarPopoverDia();
                 }
+            });
+
+            window.addEventListener('resize', () => {
+                if (activePopoverDay) cerrarPopoverDia();
             });
         }
 
@@ -1775,7 +2120,7 @@
         }
 
         // =========================================
-        // 4. LÓGICA DE HORAS Y ESTADOS
+        // 4. LÓGICA DE HORAS Y ESTADOS (PERMITE NEGATIVOS EN ROJO)
         // =========================================
         function getSaldoBaseHorasAnio(targetYear) {
             const conf = datos.configuraciones[targetYear];
@@ -1800,6 +2145,54 @@
             return { valor: saldo, esManual: false };
         }
 
+        function getBalanceDiasAnio(targetYear) {
+            const conf = getConfigAnio(targetYear);
+            const vacU = datos.solicitudes.filter(s => s.tipo === 'vacaciones' && s.estado !== 'Denegado' && s.computo === targetYear).length;
+            const apU = datos.solicitudes.filter(s => s.tipo === 'asuntos-propios' && s.estado !== 'Denegado' && s.computo === targetYear).length;
+
+            const vacRestantes = conf.diasVacaciones - vacU;
+            const apRestantes = conf.diasAsuntosPropios - apU;
+
+            return {
+                vacTotal: conf.diasVacaciones,
+                apTotal: conf.diasAsuntosPropios,
+                vacRestantes,
+                apRestantes
+            };
+        }
+
+        function renderProximoDiaLibre() {
+            const box = document.getElementById('proximo-dia-libre');
+            if (!box) return;
+
+            const hoy = new Date();
+            const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+            const esDiaLibreConcedido = item => {
+                const estado = String(item.estado || '').trim().toLowerCase();
+                return item.tipo !== 'horas'
+                    && (estado === 'concedido' || estado === 'disfrutado')
+                    && typeof item.fecha === 'string'
+                    && item.fecha >= hoyISO;
+            };
+            const desdeSolicitudes = datos.solicitudes.filter(esDiaLibreConcedido);
+            const candidatos = (desdeSolicitudes.length ? desdeSolicitudes : datos.planificaciones.filter(esDiaLibreConcedido))
+                .sort((a, b) => a.fecha.localeCompare(b.fecha));
+            const proximo = candidatos[0];
+
+            if (!proximo) {
+                box.innerHTML = `
+                    <h2><i class="fas fa-calendar-check" style="color:var(--accent-amber); margin-right:6px;"></i> Próximo día libre concedido</h2>
+                    <p>No hay días concedidos pendientes desde hoy.</p>
+                `;
+                return;
+            }
+
+            box.innerHTML = `
+                <h2><i class="fas fa-calendar-check" style="color:var(--success); margin-right:6px;"></i> Próximo día libre concedido</h2>
+                <p><strong>${fmtDate(proximo.fecha)}</strong> · ${escapeHTML(fmtType(proximo.tipo))} · ${escapeHTML(proximo.estado)}</p>
+            `;
+        }
+
         function renderUI() {
             dom.txtAnio.forEach(e => e.textContent = `(${anioActivo})`);
             
@@ -1818,18 +2211,17 @@
             } else {
                 dom.msgHoras.innerHTML = `<i class="fas fa-arrows-rotate"></i> Saldo calculado automáticamente por arrastre del cierre del año anterior (${baseInfo.valor.toFixed(2)}h).`;
             }
-            
-            const vacU = datos.solicitudes.filter(s => s.tipo === 'vacaciones' && s.estado !== 'Denegado' && s.computo === anioActivo).length;
-            const apU = datos.solicitudes.filter(s => s.tipo === 'asuntos-propios' && s.estado !== 'Denegado' && s.computo === anioActivo).length;
-            
-            const vacRestantes = Math.max(0, conf.diasVacaciones - vacU);
-            const apRestantes = Math.max(0, conf.diasAsuntosPropios - apU);
 
-            dom.vacDisp.textContent = vacRestantes;
-            dom.apDisp.textContent = apRestantes;
+            const bal = getBalanceDiasAnio(anioActivo);
 
-            dom.subVac.textContent = `${vacRestantes} ${vacRestantes === 1 ? 'día restante' : 'días restantes'} de la bolsa total de ${conf.diasVacaciones} días`;
-            dom.subAp.textContent = `${apRestantes} ${apRestantes === 1 ? 'día restante' : 'días restantes'} de la bolsa total de ${conf.diasAsuntosPropios} días`;
+            dom.vacDisp.textContent = bal.vacRestantes;
+            dom.vacDisp.className = `status-value ${bal.vacRestantes < 0 ? 'val-neg' : 'val-vac'}`;
+
+            dom.apDisp.textContent = bal.apRestantes;
+            dom.apDisp.className = `status-value ${bal.apRestantes < 0 ? 'val-neg' : 'val-ap'}`;
+
+            dom.subVac.textContent = `${bal.vacRestantes} ${Math.abs(bal.vacRestantes) === 1 ? 'día de balance' : 'días de balance'} sobre bolsa de ${bal.vacTotal} días`;
+            dom.subAp.textContent = `${bal.apRestantes} ${Math.abs(bal.apRestantes) === 1 ? 'día de balance' : 'días de balance'} sobre bolsa de ${bal.apTotal} días`;
             
             let saldoVivo = baseInfo.valor;
             datos.horas.forEach(op => {
@@ -1869,14 +2261,39 @@
             
             renderResumenConsumo();
             renderTabla();
+            renderProximoDiaLibre();
         }
 
         // =========================================
-        // 5. PLANIFICACIÓN ANUAL ANTICIPADA
+        // 5. PLANIFICACIÓN ANUAL ANTICIPADA Y PRIORIDADES
         // =========================================
+        function getSiguientePrioridad(tipo, anio, excludeId = null) {
+            const items = datos.planificaciones.filter(
+                p => parseInt(p.año) === parseInt(anio) && p.tipo === tipo && p.id !== excludeId
+            );
+            if (items.length === 0) return 1;
+            return Math.max(...items.map(i => parseInt(i.prioridad) || 0)) + 1;
+        }
+
+        function normalizarPrioridades(tipo, anio) {
+            const items = datos.planificaciones
+                .filter(p => parseInt(p.año) === parseInt(anio) && p.tipo === tipo)
+                .sort((a, b) => {
+                    const pa = parseInt(a.prioridad) || 999;
+                    const pb = parseInt(b.prioridad) || 999;
+                    if (pa !== pb) return pa - pb;
+                    return new Date(a.fecha) - new Date(b.fecha);
+                });
+            items.forEach((item, idx) => { item.prioridad = idx + 1; });
+        }
+
         window.abrirPlanificacionAnual = () => {
-            document.getElementById('plan-anio-display').textContent = anioActivo;
-            const conf = getConfigAnio(anioActivo);
+            if (window.matchMedia('(max-width: 768px)').matches) {
+                return notificar("La Planificación Anual solo está disponible en ordenador.", "info");
+            }
+            anioPlanificacion = new Date().getFullYear() + 1;
+            document.getElementById('plan-anio-display').textContent = anioPlanificacion;
+            const conf = getConfigAnio(anioPlanificacion);
             document.getElementById('plan-input-vac').value = conf.diasVacaciones;
             document.getElementById('plan-input-ap').value = conf.diasAsuntosPropios;
             renderListaPlanificacion();
@@ -1884,6 +2301,7 @@
         };
 
         window.cerrarPlanificacion = () => {
+            mostrarResumenCierreCalendario = false;
             dom.modalPlan.style.display = 'none';
         };
 
@@ -1893,93 +2311,163 @@
             if (isNaN(v) || isNaN(a) || v < 0 || a < 0) {
                 return notificar("Introduce valores numéricos válidos para la bolsa anual.", "error");
             }
-            const conf = getConfigAnio(anioActivo);
+            const conf = getConfigAnio(anioPlanificacion);
             conf.diasVacaciones = v;
             conf.diasAsuntosPropios = a;
-            guardarEnBD(`Bolsa anual para ${anioActivo} actualizada: ${v} Vacaciones / ${a} Asuntos Propios.`);
+            guardarEnBD(`Bolsa anual para ${anioPlanificacion} actualizada: ${v} Vacaciones / ${a} Asuntos Propios.`);
+            if (dom.modalCal.style.display === 'flex') renderCalendarioMes();
+        };
+
+        function renderResumenCierreCalendario() {
+            const box = document.getElementById('resumen-tras-calendario');
+            if (!box) return;
+            if (!mostrarResumenCierreCalendario) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            const itemsAnio = datos.planificaciones.filter(p => parseInt(p.año) === parseInt(anioPlanificacion));
+            const vacs = itemsAnio.filter(p => p.tipo === 'vacaciones')
+                .sort((a, b) => (parseInt(a.prioridad) || 999) - (parseInt(b.prioridad) || 999));
+            const aps = itemsAnio.filter(p => p.tipo === 'asuntos-propios')
+                .sort((a, b) => (parseInt(a.prioridad) || 999) - (parseInt(b.prioridad) || 999));
+
+            const fmtLista = (arr) => arr.length
+                ? `<div class="resumen-peticiones">${arr.map((x, idx) => {
+                    const extra = getDetalleDiaCalendario(x.fecha);
+                    const detalles = [
+                        extra.evento ? `<span>${escapeHTML(extra.evento)}</span>` : '',
+                        extra.nota ? `<em>${escapeHTML(extra.nota)}</em>` : ''
+                    ].filter(Boolean).join(' · ');
+                    const claseAlterna = idx % 2 === 0 ? 'resumen-impar' : 'resumen-par';
+                    return `<span class="resumen-peticion ${claseAlterna}"><strong>${parseInt(x.prioridad) || '-'}º</strong> ${fmtDate(x.fecha)}${detalles ? ` · ${detalles}` : ''}</span>`;
+                }).join('')}</div>`
+                : '<em>Ninguno marcado</em>';
+
+            box.classList.remove('hidden');
+            box.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+                    <strong style="color:#93c5fd;"><i class="fas fa-clipboard-list"></i> Resumen de lo pedido en el calendario (${anioPlanificacion})</strong>
+                    <button type="button" onclick="ocultarResumenCierre()" class="btn btn-secondary btn-small">Ocultar</button>
+                </div>
+                <div style="margin-bottom:4px;"><strong>Vacaciones:</strong> ${fmtLista(vacs)}</div>
+                <div><strong>Asuntos Propios:</strong> ${fmtLista(aps)}</div>
+                <div style="color:var(--text-muted); font-size:0.76rem; margin-top:6px;">
+                    Ajusta aquí abajo el orden de prioridad para trasladarlo a tu instancia (no se muestra en el Desglose de Solicitudes).
+                </div>
+            `;
+        }
+
+        window.ocultarResumenCierre = () => {
+            mostrarResumenCierreCalendario = false;
+            renderResumenCierreCalendario();
+        };
+
+        window.moverPrioridadPlan = (planId, delta) => {
+            const item = datos.planificaciones.find(p => p.id === planId);
+            if (!item) return;
+            const anioItem = parseInt(item.año);
+            normalizarPrioridades(item.tipo, anioItem);
+            const ordenados = datos.planificaciones
+                .filter(p => parseInt(p.año) === anioItem && p.tipo === item.tipo)
+                .sort((a, b) => (parseInt(a.prioridad) || 999) - (parseInt(b.prioridad) || 999));
+            const idx = ordenados.findIndex(x => x.id === planId);
+            const nuevoIdx = idx + delta;
+            if (idx < 0 || nuevoIdx < 0 || nuevoIdx >= ordenados.length) return;
+            [ordenados[idx], ordenados[nuevoIdx]] = [ordenados[nuevoIdx], ordenados[idx]];
+            ordenados.forEach((el, i) => { el.prioridad = i + 1; });
+            guardarEnBD(`Prioridad actualizada en ${fmtType(item.tipo)}.`);
+            renderListaPlanificacion();
+            renderResumenCierreCalendario();
+        };
+
+        window.cambiarPrioridadDirectaPlan = (planId, nuevaPrioStr) => {
+            const item = datos.planificaciones.find(p => p.id === planId);
+            if (!item) return;
+            const anioItem = parseInt(item.año);
+            const ordenados = datos.planificaciones
+                .filter(p => parseInt(p.año) === anioItem && p.tipo === item.tipo && p.id !== planId)
+                .sort((a, b) => (parseInt(a.prioridad) || 999) - (parseInt(b.prioridad) || 999));
+            const targetPos = Math.max(0, Math.min(ordenados.length, (parseInt(nuevaPrioStr) || 1) - 1));
+            ordenados.splice(targetPos, 0, item);
+            ordenados.forEach((el, i) => { el.prioridad = i + 1; });
+            guardarEnBD(`Prioridad ajustada a ${item.prioridad}º.`);
+            renderListaPlanificacion();
+            renderResumenCierreCalendario();
         };
 
         window.renderListaPlanificacion = () => {
-            const lista = document.getElementById('lista-planificacion');
-            lista.innerHTML = '';
-            
+            const listaVacaciones = document.getElementById('lista-planificacion-vacaciones');
+            const listaAsuntosPropios = document.getElementById('lista-planificacion-asuntos-propios');
+            listaVacaciones.innerHTML = '';
+            listaAsuntosPropios.innerHTML = '';
+            renderResumenCierreCalendario();
+
             const list = datos.planificaciones
-                .filter(p => parseInt(p.año) === anioActivo)
-                .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+                .filter(p => parseInt(p.año) === anioPlanificacion)
+                .sort((a, b) => {
+                    if (a.tipo !== b.tipo) return a.tipo.localeCompare(b.tipo);
+                    const pa = parseInt(a.prioridad) || 999;
+                    const pb = parseInt(b.prioridad) || 999;
+                    if (pa !== pb) return pa - pb;
+                    return new Date(a.fecha) - new Date(b.fecha);
+                });
 
             document.getElementById('plan-contador').textContent = list.length;
 
-            if (list.length === 0) {
-                lista.innerHTML = `<div style="padding:24px; text-align:center; color:var(--text-secondary); font-size:0.9rem;">
-                    No hay solicitudes registradas en la planificación de ${anioActivo}.
-                </div>`;
-                return;
-            }
-
+            const indicesPorTipo = { vacaciones: 0, 'asuntos-propios': 0 };
             list.forEach(item => {
                 const pDiv = document.createElement('div');
                 const estadoClass = item.estado === 'Concedido' ? 'plan-concedido' : (item.estado === 'Denegado' ? 'plan-denegado' : 'plan-tramite');
-                pDiv.className = `plan-item ${estadoClass}`;
+                const indiceTipo = indicesPorTipo[item.tipo] || 0;
+                indicesPorTipo[item.tipo] = indiceTipo + 1;
+                const claseAlterna = indiceTipo % 2 === 0 ? 'plan-alternate-impar' : 'plan-alternate-par';
+                pDiv.className = `plan-item ${estadoClass} ${claseAlterna}`;
 
                 const badgeClass = item.estado === 'Concedido' ? 'badge-concedido' : (item.estado === 'Denegado' ? 'badge-denegado' : 'badge-tramite');
+                const prioNum = parseInt(item.prioridad) || 1;
+                const extra = getDetalleDiaCalendario(item.fecha);
+                const detalleHtml = [
+                    extra.evento ? `<span class="plan-item-detail" title="${escapeHTML(extra.evento)}"><i class="fas fa-calendar-day"></i> ${escapeHTML(extra.evento)}</span>` : '',
+                    extra.nota ? `<span class="plan-item-detail" title="${escapeHTML(extra.nota)}"><i class="fas fa-sticky-note"></i> ${escapeHTML(extra.nota)}</span>` : ''
+                ].join('');
+                const estado = escapeHTML(item.estado || 'En Trámite');
 
                 pDiv.innerHTML = `
-                    <div style="flex:1;">
-                        <div style="font-weight:700; font-size:0.92rem; color:var(--text-primary);">
-                            ${fmtDate(item.fecha)} <span style="font-size:0.8rem; font-weight:normal; color:var(--text-secondary);">(${fmtType(item.tipo)})</span>
+                    <div class="plan-item-topline">
+                        <div class="plan-item-info">
+                            <span class="prioridad-badge" title="Orden de preferencia para la instancia">${prioNum}º</span>
+                            <strong>${escapeHTML(fmtDate(item.fecha))}</strong>
+                            <span class="plan-item-type">(${escapeHTML(fmtType(item.tipo))})</span>
+                            ${detalleHtml}
+                            <span class="estado-badge ${badgeClass}">${estado}</span>
                         </div>
-                        <div style="margin-top:2px;">
-                            <span class="estado-badge ${badgeClass}">${item.estado}</span>
+                        <div class="plan-priority-actions">
+                            <label class="plan-priority-control">
+                                Prioridad:
+                                <input type="number" min="1" value="${prioNum}" onchange="cambiarPrioridadDirectaPlan('${item.id}', this.value)">
+                            </label>
+                            <button type="button" onclick="moverPrioridadPlan('${item.id}', -1)" class="btn-icon" title="Subir prioridad"><i class="fas fa-arrow-up"></i></button>
+                            <button type="button" onclick="moverPrioridadPlan('${item.id}', 1)" class="btn-icon" title="Bajar prioridad"><i class="fas fa-arrow-down"></i></button>
                         </div>
                     </div>
-                    <div class="plan-actions-group">
+                    <div class="plan-status-controls">
                         <button onclick="cambiarEstadoPlan('${item.id}', 'Concedido')" class="btn-action btn-t-disfrutado">Concedido</button>
                         <button onclick="cambiarEstadoPlan('${item.id}', 'Denegado')" class="btn-action btn-t-denegado">Denegado</button>
                         <button onclick="cambiarEstadoPlan('${item.id}', 'En Trámite')" class="btn-action btn-t-tramite">Trámite</button>
                         <button onclick="eliminarItemPlan('${item.id}')" class="btn-icon" title="Eliminar"><i class="fas fa-trash"></i></button>
                     </div>
                 `;
-                lista.appendChild(pDiv);
+                const destino = item.tipo === 'vacaciones' ? listaVacaciones : listaAsuntosPropios;
+                destino.appendChild(pDiv);
             });
-        };
-
-        window.agregarItemPlanificacion = () => {
-            const tipo = document.getElementById('plan-tipo').value;
-            const fecha = document.getElementById('plan-fecha').value;
-            const estado = document.getElementById('plan-estado-inicial').value;
-
-            if (!fecha) return notificar("Selecciona la fecha del día planificado.", "error");
-
-            const yearFecha = parseInt(fecha.split('-')[0]);
-            const nuevoPlanId = uid();
-            const nuevoSolId = uid();
-
-            const nuevoItem = {
-                id: nuevoPlanId,
-                solId: nuevoSolId,
-                tipo,
-                fecha,
-                año: yearFecha,
-                estado,
-                fechaReg: new Date().toISOString()
-            };
-
-            datos.planificaciones.push(nuevoItem);
-
-            datos.solicitudes.push({
-                id: nuevoSolId,
-                planId: nuevoPlanId,
-                tipo: nuevoItem.tipo,
-                fecha: nuevoItem.fecha,
-                computo: nuevoItem.año,
-                estado: nuevoItem.estado,
-                fechaReg: new Date().toISOString()
-            });
-
-            notificar(`Petición ${fmtType(tipo)} (${fmtDate(fecha)}) añadida en todas partes.`, "success");
-            guardarEnBD();
-            renderListaPlanificacion();
-            if (dom.modalCal.style.display === 'flex') renderCalendarioMes();
+            if (list.length === 0) {
+                const vacio = `<div style="padding:16px 8px; text-align:center; color:var(--text-muted); font-size:0.86rem;">
+                    Sin solicitudes para ${anioPlanificacion}.
+                </div>`;
+                listaVacaciones.innerHTML = vacio;
+                listaAsuntosPropios.innerHTML = vacio;
+            }
         };
 
         window.cambiarEstadoPlan = (planId, nuevoEstado) => {
@@ -2017,18 +2505,27 @@
             if (dom.modalCal.style.display === 'flex') renderCalendarioMes();
         };
 
-        // Función central de eliminación sincronizada entre calendario, planificación y solicitudes
         function eliminarVinculoCompleto({ planId = null, solId = null, fecha = null }) {
             let targetPlanId = planId;
             let targetSolId = solId;
+            let anioAfectado = anioActivo;
 
             if (!targetPlanId && targetSolId) {
                 const solObj = datos.solicitudes.find(s => s.id === targetSolId);
-                if (solObj && solObj.planId) targetPlanId = solObj.planId;
+                if (solObj) {
+                    if (solObj.planId) targetPlanId = solObj.planId;
+                    if (solObj.fecha) anioAfectado = parseInt(solObj.fecha.split('-')[0]);
+                }
             }
             if (!targetSolId && targetPlanId) {
                 const planObj = datos.planificaciones.find(p => p.id === targetPlanId);
-                if (planObj && planObj.solId) targetSolId = planObj.solId;
+                if (planObj) {
+                    if (planObj.solId) targetSolId = planObj.solId;
+                    if (planObj.año) anioAfectado = parseInt(planObj.año);
+                }
+            }
+            if (fecha) {
+                anioAfectado = parseInt(fecha.split('-')[0]);
             }
 
             if (targetPlanId) {
@@ -2047,11 +2544,35 @@
                 datos.planificaciones = datos.planificaciones.filter(p => p.fecha !== fecha);
                 datos.solicitudes = datos.solicitudes.filter(s => s.fecha !== fecha && !pIds.includes(s.planId));
             }
+
+            normalizarPrioridades('vacaciones', anioAfectado);
+            normalizarPrioridades('asuntos-propios', anioAfectado);
         }
 
         // =========================================
-        // 5.1 CALENDARIO LABORAL (SEMANAS TRABAJO/DESCANSO)
+        // 5.1 CALENDARIO LABORAL (SEMANAS TRABAJO/DESCANSO + NOTAS + EVENTOS)
         // =========================================
+        function getDetalleDiaCalendario(isoDate) {
+            const entry = datos.eventosCalendario?.[isoDate];
+            if (!entry) return { nota: '', evento: '' };
+            if (typeof entry === 'string') return { nota: entry, evento: '' };
+            return {
+                nota: entry.nota || '',
+                evento: entry.evento || ''
+            };
+        }
+
+        function setDetalleDiaCalendario(isoDate, { nota, evento }) {
+            if (!datos.eventosCalendario) datos.eventosCalendario = {};
+            const nClean = (nota ?? '').trim();
+            const eClean = (evento ?? '').trim();
+            if (!nClean && !eClean) {
+                delete datos.eventosCalendario[isoDate];
+            } else {
+                datos.eventosCalendario[isoDate] = { nota: nClean, evento: eClean };
+            }
+        }
+
         function initBarraMesesCalendario() {
             const bar = document.getElementById('cal-barra-meses');
             bar.innerHTML = '';
@@ -2062,7 +2583,10 @@
                 btn.className = 'btn-mes-quick';
                 btn.id = `btn-mes-quick-${idx}`;
                 btn.textContent = mLabel;
-                btn.onclick = () => saltarAMesCalendario(idx);
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    saltarAMesCalendario(idx);
+                };
                 bar.appendChild(btn);
             });
         }
@@ -2074,7 +2598,8 @@
         };
 
         window.abrirCalendarioLaboral = () => {
-            calYear = anioActivo >= 2027 ? anioActivo : 2027;
+            const anioCalendario = dom.modalPlan.style.display === 'flex' ? anioPlanificacion : anioActivo;
+            calYear = anioCalendario >= 2027 ? anioCalendario : 2027;
             calMonth = 0; // Enero
             document.getElementById('cal-anio-display').textContent = calYear;
             renderCalendarioMes();
@@ -2084,6 +2609,11 @@
         window.cerrarCalendarioLaboral = () => {
             cerrarPopoverDia();
             dom.modalCal.style.display = 'none';
+            mostrarResumenCierreCalendario = true;
+            if (dom.modalPlan.style.display === 'flex') {
+                renderResumenCierreCalendario();
+                renderListaPlanificacion();
+            }
         };
 
         window.cambiarMesCalendario = (delta) => {
@@ -2101,11 +2631,10 @@
         };
 
         // 4 de enero de 2027 es Semana 1 (impar = 7 días de trabajo).
-        // Sucesivamente: Semana 2 par (7 descanso), Semana 3 impar (7 trabajo)...
         function getInfoSemanaLaboral(dateObj) {
             const baseMonday = new Date(Date.UTC(2027, 0, 4));
             const target = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-            const dayOfWeek = (target.getUTCDay() + 6) % 7; // Lun=0...Dom=6
+            const dayOfWeek = (target.getUTCDay() + 6) % 7;
             const targetMonday = new Date(target);
             targetMonday.setUTCDate(target.getUTCDate() - dayOfWeek);
 
@@ -2132,7 +2661,6 @@
             const tbody = document.getElementById('cal-cuerpo-mes');
             tbody.innerHTML = '';
 
-            // Resaltar mes activo en la barra Ene-Dic
             for (let m = 0; m < 12; m++) {
                 const btnM = document.getElementById(`btn-mes-quick-${m}`);
                 if (btnM) {
@@ -2147,13 +2675,17 @@
             let offsetInicio = (primerDia.getDay() + 6) % 7;
             const cursorDate = new Date(calYear, calMonth, 1 - offsetInicio);
 
-            // Contadores de días seleccionados
-            const vacYearCount = datos.planificaciones.filter(p => parseInt(p.año) === calYear && p.tipo === 'vacaciones').length;
-            const apYearCount = datos.planificaciones.filter(p => parseInt(p.año) === calYear && p.tipo === 'asuntos-propios').length;
-            document.getElementById('count-cal-vac').textContent = vacYearCount;
-            document.getElementById('count-cal-ap').textContent = apYearCount;
+            // Balance de días restantes (puede ser negativo y se muestra en rojo)
+            const bal = getBalanceDiasAnio(calYear);
+            const badgeVac = document.getElementById('count-cal-vac');
+            const badgeAp = document.getElementById('count-cal-ap');
 
-            // Renderizar siempre 6 filas para mantener altura fija en cualquier mes
+            badgeVac.textContent = bal.vacRestantes;
+            badgeVac.classList.toggle('negativo', bal.vacRestantes < 0);
+
+            badgeAp.textContent = bal.apRestantes;
+            badgeAp.classList.toggle('negativo', bal.apRestantes < 0);
+
             for (let rowIdx = 0; rowIdx < 6; rowIdx++) {
                 const tr = document.createElement('tr');
 
@@ -2176,10 +2708,10 @@
                     const turnoClass = infoDia.esTrabajo ? 'cell-trabajo' : 'cell-descanso';
                     const mesClass = esMesActivo ? '' : 'cell-otro-mes';
 
-                    // Buscar en planificaciones o en solicitudes activas
                     const planItem = datos.planificaciones.find(p => p.fecha === isoDate);
                     const solItem = datos.solicitudes.find(s => s.fecha === isoDate && s.tipo !== 'horas');
                     const activeEntry = planItem || solItem;
+                    const extraDia = getDetalleDiaCalendario(isoDate);
 
                     let planClass = '';
                     let tagHtml = '';
@@ -2187,22 +2719,36 @@
                     if (activeEntry) {
                         if (activeEntry.tipo === 'vacaciones') {
                             planClass = 'cell-vacaciones';
-                            tagHtml = `<span class="tag-descanso-tipo tag-vac">VAC</span>`;
+                            tagHtml += `<span class="tag-descanso-tipo tag-vac">VAC${planItem?.prioridad ? ` ${planItem.prioridad}º` : ''}</span>`;
                         } else if (activeEntry.tipo === 'asuntos-propios') {
                             planClass = 'cell-asuntos-propios';
-                            tagHtml = `<span class="tag-descanso-tipo tag-ap">AP</span>`;
+                            tagHtml += `<span class="tag-descanso-tipo tag-ap">AP${planItem?.prioridad ? ` ${planItem.prioridad}º` : ''}</span>`;
                         }
                     }
+
+                    if (extraDia.evento) {
+                        tagHtml += `<span class="tag-descanso-tipo tag-evt"><i class="fas fa-star"></i></span>`;
+                    }
+
+                    const eventoHtml = extraDia.evento
+                        ? `<div class="cal-evento-line" title="Evento: ${escapeHTML(extraDia.evento)}"><i class="fas fa-calendar-star"></i> ${escapeHTML(extraDia.evento)}</div>`
+                        : '';
+
+                    const notaHtml = extraDia.nota
+                        ? `<div class="cal-nota-line" title="Nota: ${escapeHTML(extraDia.nota)}"><i class="fas fa-sticky-note"></i> ${escapeHTML(extraDia.nota)}</div>`
+                        : '';
 
                     tdDay.innerHTML = `
                         <div class="cal-cell ${turnoClass} ${mesClass} ${planClass}" id="cell-${isoDate}" onclick="togglePopoverDia('${isoDate}', event)">
                             <div class="cal-day-header">
                                 <span>${dNum}</span>
-                                ${tagHtml}
+                                <div class="cal-day-tags">${tagHtml}</div>
                             </div>
-                            <div style="font-size:0.65rem; display:flex; justify-content:space-between; align-items:flex-end;">
+                            ${eventoHtml}
+                            ${notaHtml}
+                            <div style="font-size:0.63rem; display:flex; justify-content:space-between; align-items:flex-end;">
                                 <span style="font-weight:700; opacity:0.85;">${infoDia.esTrabajo ? 'Trabajo' : 'Descanso'}</span>
-                                ${activeEntry ? `<span style="font-weight:800; font-size:0.62rem;">${activeEntry.estado}</span>` : ''}
+                                ${activeEntry ? `<span style="font-weight:800; font-size:0.6rem;">${activeEntry.estado}</span>` : ''}
                             </div>
                         </div>
                     `;
@@ -2223,38 +2769,91 @@
             if (!cell) return;
 
             activePopoverDay = isoDate;
+            const yearFecha = parseInt(isoDate.split('-')[0]);
             const planItem = datos.planificaciones.find(p => p.fecha === isoDate);
             const solItem = datos.solicitudes.find(s => s.fecha === isoDate && s.tipo !== 'horas');
             const existing = planItem || solItem;
+            const extraDia = getDetalleDiaCalendario(isoDate);
+
+            const prioSugeridaVac = existing && existing.tipo === 'vacaciones' && planItem?.prioridad
+                ? planItem.prioridad
+                : getSiguientePrioridad('vacaciones', yearFecha, planItem?.id);
+
+            const prioSugeridaAp = existing && existing.tipo === 'asuntos-propios' && planItem?.prioridad
+                ? planItem.prioridad
+                : getSiguientePrioridad('asuntos-propios', yearFecha, planItem?.id);
 
             const pop = document.createElement('div');
             pop.className = 'day-popover';
             pop.id = 'popover-activo';
 
             const [y, m, d] = isoDate.split('-');
-            const fechaBonita = `${d}/${m}/${y}`;
-
-            let contenido = `<div style="font-weight:800; font-size:0.8rem; color:#93c5fd; margin-bottom:3px; text-align:center;">${fechaBonita}</div>`;
+            let contenido = `<div style="font-weight:800; font-size:0.82rem; color:#93c5fd; text-align:center; border-bottom:1px solid var(--border-subtle); padding-bottom:4px;">${d}/${m}/${y}</div>`;
 
             if (existing) {
-                contenido += `
-                    <div style="font-size:0.72rem; color:var(--text-secondary); margin-bottom:4px; text-align:center;">
-                        ${fmtType(existing.tipo)} (${existing.estado})
-                    </div>
-                    <button onclick="seleccionarDesdeCalendario('${isoDate}', 'vacaciones')"><i class="fas fa-umbrella-beach" style="color:#60a5fa;"></i> Vacaciones</button>
-                    <button onclick="seleccionarDesdeCalendario('${isoDate}', 'asuntos-propios')"><i class="fas fa-file-lines" style="color:#fbbf24;"></i> Asuntos Propios</button>
-                    <button onclick="eliminarDesdeCalendario('${isoDate}')" style="color:#f87171;"><i class="fas fa-trash"></i> Eliminar Petición</button>
-                `;
-            } else {
-                contenido += `
-                    <button onclick="seleccionarDesdeCalendario('${isoDate}', 'vacaciones')"><i class="fas fa-umbrella-beach" style="color:#60a5fa;"></i> Vacaciones</button>
-                    <button onclick="seleccionarDesdeCalendario('${isoDate}', 'asuntos-propios')"><i class="fas fa-file-lines" style="color:#fbbf24;"></i> Asunto Propio</button>
-                `;
+                contenido += `<div style="font-size:0.71rem; color:var(--text-secondary); text-align:center;">${fmtType(existing.tipo)}${planItem?.prioridad ? ` · Prio ${planItem.prioridad}º` : ''} (${existing.estado})</div>`;
             }
 
+            contenido += `
+                <div class="popover-row-inline">
+                    <label for="pop-prio-vac" style="margin:0; font-size:0.71rem;">Prio VAC:</label>
+                    <input type="number" id="pop-prio-vac" min="1" value="${prioSugeridaVac}" onclick="event.stopPropagation()">
+                </div>
+                <button type="button" onclick="seleccionarDesdeCalendario('${isoDate}', 'vacaciones', document.getElementById('pop-prio-vac').value)">
+                    <i class="fas fa-umbrella-beach" style="color:#60a5fa;"></i> Vacaciones
+                </button>
+                <div class="popover-row-inline">
+                    <label for="pop-prio-ap" style="margin:0; font-size:0.71rem;">Prio AP:</label>
+                    <input type="number" id="pop-prio-ap" min="1" value="${prioSugeridaAp}" onclick="event.stopPropagation()">
+                </div>
+                <button type="button" onclick="seleccionarDesdeCalendario('${isoDate}', 'asuntos-propios', document.getElementById('pop-prio-ap').value)">
+                    <i class="fas fa-file-lines" style="color:#fbbf24;"></i> Asunto Propio
+                </button>
+            `;
+
+            if (existing) {
+                contenido += `<button type="button" onclick="eliminarDesdeCalendario('${isoDate}')" style="color:#f87171;"><i class="fas fa-trash"></i> Eliminar Petición</button>`;
+            }
+
+            contenido += `
+                <div class="popover-section-title">Evento y Nota del Día</div>
+                <div class="popover-row-inline" style="flex-direction:column; align-items:stretch; gap:3px;">
+                    <label for="pop-evento-dia" style="margin:0; font-size:0.69rem; color:#d8b4fe;">Evento (cumpleaños, viaje...):</label>
+                    <input type="text" id="pop-evento-dia" value="${escapeHTML(extraDia.evento)}" placeholder="Ej. Cumpleaños Laura" onclick="event.stopPropagation()">
+                </div>
+                <div class="popover-row-inline" style="flex-direction:column; align-items:stretch; gap:3px;">
+                    <label for="pop-nota-dia" style="margin:0; font-size:0.69rem; color:#fde68a;">Nota de motivo:</label>
+                    <input type="text" id="pop-nota-dia" value="${escapeHTML(extraDia.nota)}" placeholder="Ej. Celebración esa semana" onclick="event.stopPropagation()">
+                </div>
+                <button type="button" onclick="guardarEventoNotaCalendario('${isoDate}')" style="background:rgba(139,92,246,0.2); border-color:rgba(139,92,246,0.45); color:#e9d5ff; justify-content:center;">
+                    <i class="fas fa-check"></i> Guardar Evento / Nota
+                </button>
+            `;
+
             pop.innerHTML = contenido;
-            cell.parentElement.style.position = 'relative';
-            cell.parentElement.appendChild(pop);
+            document.body.appendChild(pop);
+
+            // Posicionamiento inteligente fijado en viewport para no salirse nunca arriba/abajo/lados
+            const rect = cell.getBoundingClientRect();
+            const popRect = pop.getBoundingClientRect();
+            const margin = 10;
+
+            let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+            if (left < margin) left = margin;
+            if (left + popRect.width > window.innerWidth - margin) {
+                left = window.innerWidth - popRect.width - margin;
+            }
+
+            let top = rect.top - popRect.height - 8;
+            if (top < margin) {
+                top = rect.bottom + 8;
+            }
+            if (top + popRect.height > window.innerHeight - margin) {
+                top = Math.max(margin, window.innerHeight - popRect.height - margin);
+            }
+
+            pop.style.left = `${left}px`;
+            pop.style.top = `${top}px`;
         };
 
         window.cerrarPopoverDia = () => {
@@ -2263,47 +2862,62 @@
             activePopoverDay = null;
         };
 
-        window.seleccionarDesdeCalendario = (isoDate, tipo) => {
+        window.guardarEventoNotaCalendario = (isoDate) => {
+            const evtInput = document.getElementById('pop-evento-dia');
+            const notaInput = document.getElementById('pop-nota-dia');
+            const evento = evtInput ? evtInput.value : '';
+            const nota = notaInput ? notaInput.value : '';
+
+            setDetalleDiaCalendario(isoDate, { evento, nota });
+            cerrarPopoverDia();
+            guardarEnBD(`Evento/nota guardado para el ${fmtDate(isoDate)}.`);
+            renderCalendarioMes();
+            renderListaPlanificacion();
+        };
+
+        window.seleccionarDesdeCalendario = (isoDate, tipo, prioValor) => {
+            const evtInput = document.getElementById('pop-evento-dia');
+            const notaInput = document.getElementById('pop-nota-dia');
+            if (evtInput || notaInput) {
+                setDetalleDiaCalendario(isoDate, {
+                    evento: evtInput ? evtInput.value : getDetalleDiaCalendario(isoDate).evento,
+                    nota: notaInput ? notaInput.value : getDetalleDiaCalendario(isoDate).nota
+                });
+            }
+
             cerrarPopoverDia();
             const yearFecha = parseInt(isoDate.split('-')[0]);
+            const prioDeseada = Math.max(1, parseInt(prioValor) || getSiguientePrioridad(tipo, yearFecha));
 
             let planItem = datos.planificaciones.find(p => p.fecha === isoDate);
             let solItem = datos.solicitudes.find(s => s.fecha === isoDate && s.tipo !== 'horas');
 
             if (planItem || solItem) {
-                if (planItem) planItem.tipo = tipo;
+                const tipoAnterior = planItem?.tipo || solItem?.tipo;
+                if (planItem) { planItem.tipo = tipo; planItem.prioridad = prioDeseada; }
                 if (solItem) solItem.tipo = tipo;
-                notificar(`Actualizado a ${fmtType(tipo)} (${fmtDate(isoDate)}) en todas partes.`, "success");
+                if (tipoAnterior && tipoAnterior !== tipo) normalizarPrioridades(tipoAnterior, yearFecha);
+                normalizarPrioridades(tipo, yearFecha);
+                notificar(`Actualizado a ${fmtType(tipo)} (${prioDeseada}º) para ${fmtDate(isoDate)}.`, "success");
             } else {
                 const nuevoPlanId = uid();
                 const nuevoSolId = uid();
-
                 datos.planificaciones.push({
-                    id: nuevoPlanId,
-                    solId: nuevoSolId,
-                    tipo,
-                    fecha: isoDate,
-                    año: yearFecha,
-                    estado: 'En Trámite',
-                    fechaReg: new Date().toISOString()
+                    id: nuevoPlanId, solId: nuevoSolId, tipo, fecha: isoDate,
+                    año: yearFecha, prioridad: prioDeseada, estado: 'En Trámite', fechaReg: new Date().toISOString()
                 });
-
                 datos.solicitudes.push({
-                    id: nuevoSolId,
-                    planId: nuevoPlanId,
-                    tipo,
-                    fecha: isoDate,
-                    computo: yearFecha,
-                    estado: 'En Trámite',
-                    fechaReg: new Date().toISOString()
+                    id: nuevoSolId, planId: nuevoPlanId, tipo, fecha: isoDate,
+                    computo: yearFecha, estado: 'En Trámite', fechaReg: new Date().toISOString()
                 });
-
-                notificar(`Añadido ${fmtType(tipo)} (${fmtDate(isoDate)}) en modo En Trámite.`, "success");
+                normalizarPrioridades(tipo, yearFecha);
+                notificar(`Añadido ${fmtType(tipo)} (${prioDeseada}º) para ${fmtDate(isoDate)}.`, "success");
             }
 
             guardarEnBD();
             renderCalendarioMes();
             renderListaPlanificacion();
+            renderResumenCierreCalendario();
         };
 
         window.eliminarDesdeCalendario = (isoDate) => {
@@ -2441,7 +3055,6 @@
                 else if (stLower === 'disfrutado') badgeClass = 'badge-disfrutado';
                 else if (stLower === 'concedido') badgeClass = 'badge-concedido';
 
-                // Estructura limpia de 5 columnas sin elementos duplicados abajo en escritorio
                 tr.innerHTML = `
                     <td><strong>${fmtDate(s.fecha)}</strong></td>
                     <td>${fmtType(s.tipo)}${s.tipo === 'horas' ? ` (${s.horas}h)` : ''}</td>
@@ -2601,15 +3214,18 @@
                     fechaReg: new Date().toISOString()
                 });
             } else {
+                const yearFecha = parseInt(f.split('-')[0]);
                 datos.planificaciones.push({
                     id: planId,
                     solId: solId,
                     tipo: t,
                     fecha: f,
-                    año: parseInt(f.split('-')[0]),
+                    año: yearFecha,
+                    prioridad: getSiguientePrioridad(t, yearFecha),
                     estado: 'En Trámite',
                     fechaReg: new Date().toISOString()
                 });
+                normalizarPrioridades(t, yearFecha);
             }
 
             datos.solicitudes.push(sol);
@@ -2716,10 +3332,12 @@
                         tipo,
                         fecha,
                         año: yearFecha,
+                        prioridad: getSiguientePrioridad(tipo, yearFecha),
                         estado: s.estado,
                         fechaReg: new Date().toISOString()
                     });
                 }
+                normalizarPrioridades(tipo, yearFecha);
             }
 
             dom.modalEdit.style.display = 'none';

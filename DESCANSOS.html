@@ -656,12 +656,14 @@
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-sm);
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
+            padding: 6px;
+            display: grid;
+            grid-template-columns: 40px 92px 104px 100px minmax(220px, 1fr);
+            align-items: center;
             gap: 8px;
             min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
         }
 
         .plan-item.plan-concedido { border-left: 4px solid var(--primary); }
@@ -670,43 +672,10 @@
         .plan-item.plan-alternate-impar { background: rgba(16, 185, 129, 0.07); }
         .plan-item.plan-alternate-par { background: rgba(245, 158, 11, 0.07); }
 
-        .plan-item-topline {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            min-width: 0;
-        }
-
-        .plan-item-info {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            min-width: 0;
-            flex: 1 1 auto;
-            flex-wrap: nowrap;
-            overflow: hidden;
-            white-space: nowrap;
-        }
-
-        .plan-item-info > .prioridad-badge,
-        .plan-item-info > strong,
-        .plan-item-info > .plan-item-type,
-        .plan-item-info > .estado-badge {
-            flex: 0 0 auto;
-        }
-
-        .plan-item-type {
-            color: var(--text-secondary);
-            font-size: 0.8rem;
-        }
-
         .plan-priority-actions {
             display: flex;
             align-items: center;
-            gap: 6px;
-            flex: 0 0 auto;
-            white-space: nowrap;
+            gap: 4px;
         }
 
         .plan-priority-actions .btn-icon,
@@ -715,16 +684,22 @@
             flex-shrink: 0;
         }
 
+        .plan-item .prioridad-badge { margin-right: 0; }
+        .plan-priority-actions .btn-icon { padding: 4px 5px; }
+
         .plan-status-controls {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 6px;
+            gap: 4px;
             min-width: 0;
         }
 
         .plan-status-controls .btn-action {
-            padding: 5px 6px;
-            font-size: 0.72rem;
+            padding: 3px 1px;
+            font-size: 0.62rem;
+            width: 100%;
+            min-width: 0;
+            text-align: center;
             white-space: nowrap;
         }
 
@@ -732,33 +707,27 @@
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .plan-item-detail {
-            max-width: 140px;
-            min-width: 0;
-            flex: 0 1 140px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            color: var(--text-secondary);
-            font-size: 0.76rem;
-            white-space: nowrap;
+            justify-self: center;
+            width: 28px;
+            height: 26px;
+            padding: 0;
         }
 
         .plan-priority-control {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
             margin: 0;
             color: var(--text-secondary);
-            font-size: 0.75rem;
+            font-size: 0.68rem;
+            white-space: nowrap;
         }
 
         .plan-priority-control input {
-            width: 52px;
-            height: 28px;
-            padding: 2px 6px;
-            font-size: 0.78rem;
+            width: 38px;
+            height: 24px;
+            padding: 2px 4px;
+            font-size: 0.72rem;
             font-family: 'JetBrains Mono', monospace;
         }
 
@@ -1289,6 +1258,10 @@
             .form-row { grid-template-columns: 1fr; }
             .status-grid { grid-template-columns: repeat(2, 1fr); }
             .cal-months-bar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 1320px) {
+            .planificacion-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 768px) {
             .status-grid { grid-template-columns: 1fr; }
@@ -2296,6 +2269,7 @@
             const conf = getConfigAnio(anioPlanificacion);
             document.getElementById('plan-input-vac').value = conf.diasVacaciones;
             document.getElementById('plan-input-ap').value = conf.diasAsuntosPropios;
+            mostrarResumenCierreCalendario = true;
             renderListaPlanificacion();
             dom.modalPlan.style.display = 'flex';
         };
@@ -2426,30 +2400,18 @@
 
                 const badgeClass = item.estado === 'Concedido' ? 'badge-concedido' : (item.estado === 'Denegado' ? 'badge-denegado' : 'badge-tramite');
                 const prioNum = parseInt(item.prioridad) || 1;
-                const extra = getDetalleDiaCalendario(item.fecha);
-                const detalleHtml = [
-                    extra.evento ? `<span class="plan-item-detail" title="${escapeHTML(extra.evento)}"><i class="fas fa-calendar-day"></i> ${escapeHTML(extra.evento)}</span>` : '',
-                    extra.nota ? `<span class="plan-item-detail" title="${escapeHTML(extra.nota)}"><i class="fas fa-sticky-note"></i> ${escapeHTML(extra.nota)}</span>` : ''
-                ].join('');
                 const estado = escapeHTML(item.estado || 'En Trámite');
 
                 pDiv.innerHTML = `
-                    <div class="plan-item-topline">
-                        <div class="plan-item-info">
-                            <span class="prioridad-badge" title="Orden de preferencia para la instancia">${prioNum}º</span>
-                            <strong>${escapeHTML(fmtDate(item.fecha))}</strong>
-                            <span class="plan-item-type">(${escapeHTML(fmtType(item.tipo))})</span>
-                            ${detalleHtml}
-                            <span class="estado-badge ${badgeClass}">${estado}</span>
-                        </div>
-                        <div class="plan-priority-actions">
-                            <label class="plan-priority-control">
-                                Prioridad:
-                                <input type="number" min="1" value="${prioNum}" onchange="cambiarPrioridadDirectaPlan('${item.id}', this.value)">
-                            </label>
-                            <button type="button" onclick="moverPrioridadPlan('${item.id}', -1)" class="btn-icon" title="Subir prioridad"><i class="fas fa-arrow-up"></i></button>
-                            <button type="button" onclick="moverPrioridadPlan('${item.id}', 1)" class="btn-icon" title="Bajar prioridad"><i class="fas fa-arrow-down"></i></button>
-                        </div>
+                    <span class="prioridad-badge" title="Orden de preferencia para la instancia">${prioNum}º</span>
+                    <strong>${escapeHTML(fmtDate(item.fecha))}</strong>
+                    <span class="estado-badge ${badgeClass}">${estado}</span>
+                    <div class="plan-priority-actions">
+                        <label class="plan-priority-control" title="Cambiar prioridad">
+                            <input type="number" min="1" value="${prioNum}" aria-label="Cambiar prioridad" onchange="cambiarPrioridadDirectaPlan('${item.id}', this.value)">
+                        </label>
+                        <button type="button" onclick="moverPrioridadPlan('${item.id}', -1)" class="btn-icon" title="Subir prioridad"><i class="fas fa-arrow-up"></i></button>
+                        <button type="button" onclick="moverPrioridadPlan('${item.id}', 1)" class="btn-icon" title="Bajar prioridad"><i class="fas fa-arrow-down"></i></button>
                     </div>
                     <div class="plan-status-controls">
                         <button onclick="cambiarEstadoPlan('${item.id}', 'Concedido')" class="btn-action btn-t-disfrutado">Concedido</button>

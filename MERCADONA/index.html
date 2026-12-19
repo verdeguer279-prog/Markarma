@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Lista Compra Mercadona</title>
     
     <link rel="manifest" href="manifest.json">
@@ -22,6 +22,8 @@
             --m-green: #007a33; 
             --m-green-dark: #005a25;
             --m-orange: #f29100; 
+            --m-blue: #0066cc;
+            --m-blue-dark: #004c99;
             --bg: #f4f6f8; 
             --card-bg: #ffffff; 
         }
@@ -31,7 +33,7 @@
             margin: 0; 
             background: var(--bg); 
             color: #333; 
-            padding-bottom: 95px;
+            padding-bottom: 40px;
         }
         
         #loading-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: var(--m-green); color: white; }
@@ -41,18 +43,25 @@
         header { 
             background: var(--m-green); 
             color: white; 
-            padding: 10px 14px; 
+            padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 12px 14px; 
             position: sticky; 
             top: 0; 
             z-index: 90; 
             box-shadow: 0 2px 10px rgba(0,0,0,0.12); 
             display: flex; 
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
         }
         .header-top {
             display: flex;
             justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            gap: 8px;
+        }
+        .header-middle {
+            display: flex;
+            justify-content: center;
             align-items: center;
             width: 100%;
         }
@@ -65,15 +74,41 @@
         }
         @media (min-width: 768px) {
             header {
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
-                padding: 12px 18px;
+                padding: 12px 20px;
             }
-            .header-top, .header-bottom {
-                width: auto;
-                gap: 12px;
-            }
+        }
+
+        .btn-header-plus-wrap {
+            background: var(--m-orange);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.9);
+            border-radius: 14px;
+            padding: 6px 22px;
+            cursor: pointer;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+            transition: transform 0.15s, background-color 0.2s;
+            line-height: 1.05;
+            min-width: 150px;
+        }
+        .btn-header-plus-wrap:active {
+            transform: scale(0.95);
+            background: #d88100;
+        }
+        .btn-header-plus-icon {
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .btn-header-plus-text {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            margin-top: 2px;
+            white-space: nowrap;
         }
 
         .family-pill {
@@ -98,7 +133,7 @@
             padding: 5px 10px;
             border-radius: 16px;
             font-size: 12px;
-            max-width: 160px;
+            max-width: 140px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -116,9 +151,33 @@
         }
         .btn-header-logout:active { background: rgba(255,255,255,0.3); }
 
-        .tabs-mobile { display: flex; background: rgba(0,0,0,0.06); padding: 5px; margin: 10px 15px; border-radius: 10px; gap: 6px; }
-        .tab { flex: 1; text-align: center; padding: 11px; border-radius: 8px; font-weight: bold; cursor: pointer; color: #555; transition: 0.2s; white-space: nowrap; font-size: 14px; }
-        .tab.active { background: white; color: var(--m-green); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .tabs-mobile { 
+            display: flex; 
+            background: #e2e8f0; 
+            padding: 5px; 
+            margin: 10px 15px; 
+            border-radius: 10px; 
+            gap: 6px; 
+        }
+        .tab { 
+            flex: 1; 
+            text-align: center; 
+            padding: 11px 8px; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            color: #475569; 
+            transition: all 0.2s ease; 
+            white-space: nowrap; 
+            font-size: 14px; 
+            border: 1px solid transparent;
+        }
+        .tab.active { 
+            background: var(--m-blue); 
+            color: #ffffff; 
+            box-shadow: 0 2px 8px rgba(0, 102, 204, 0.35); 
+            border-color: var(--m-blue-dark);
+        }
 
         .app-grid { padding: 0 15px; max-width: 1200px; margin: 0 auto; }
         .panel { display: none; }
@@ -170,22 +229,54 @@
         .badge-card-section { background: #f0f0f0; color: #555; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: bold; cursor: pointer; border: none; }
         .crossed { text-decoration: line-through; color: #dc3545 !important; font-weight: bold; opacity: 0.75; }
 
+        .qty-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .qty-picker-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            width: 28px;
+            height: 32px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        .qty-picker-btn:active { background: #e2e8f0; }
+        .qty-picker-val {
+            min-width: 22px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
         .btn-add { 
             background: var(--m-green); 
             color: white; 
             border: none; 
-            width: 42px; 
-            height: 42px; 
-            border-radius: 50%; 
-            font-size: 22px; 
+            height: 36px; 
+            padding: 0 12px;
+            border-radius: 8px; 
+            font-size: 13px; 
+            font-weight: bold;
             cursor: pointer; 
             display: flex; 
             justify-content: center; 
             align-items: center; 
             flex-shrink: 0; 
-            box-shadow: 0 2px 5px rgba(0,122,51,0.25);
+            box-shadow: 0 2px 5px rgba(0,122,51,0.22);
+            white-space: nowrap;
         }
-        .btn-add:active { transform: scale(0.92); }
+        .btn-add:active { transform: scale(0.95); }
 
         .qty-list-controls { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
         .qty-btn-list { 
@@ -250,7 +341,7 @@
             padding: 0 4px; 
         }
 
-        .controls-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .controls-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: stretch; }
         .search-wrapper { position: relative; flex: 1 1 auto; min-width: 0; }
         .search-bar { 
             width: 100%; 
@@ -278,16 +369,20 @@
             align-items: center; 
             justify-content: center; 
         }
-        .select-bar { 
-            padding: 10px; 
-            border: 1px solid #ddd; 
-            border-radius: 8px; 
-            font-size: 13px; 
-            outline: none; 
-            background: #fff; 
-            font-weight: bold; 
-            color: #444; 
-            cursor: pointer; 
+        .btn-buscar-static {
+            padding: 0 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #f1f5f9;
+            font-weight: bold;
+            color: #475569;
+            cursor: default;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            user-select: none;
         }
 
         .primary { 
@@ -305,60 +400,44 @@
         .hidden { display: none !important; }
         .badge { font-size:12px; background:var(--m-green); color:white; padding:4px 9px; border-radius:20px; font-weight: bold; }
 
-        #fab-add {
-            position: fixed;
-            bottom: 22px;
-            right: 20px;
-            z-index: 99;
-            background: var(--m-orange);
-            color: white;
-            border: none;
-            width: 62px;
-            height: 62px;
-            border-radius: 50%;
-            font-size: 28px;
+        .catalog-dual-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .btn-equal-catalog {
+            width: 100%;
+            height: 40px;
+            padding: 0 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(242, 145, 0, 0.45);
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.15s, background-color 0.2s;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.15s, transform 0.1s;
         }
-        #fab-add:active { transform: scale(0.92); background: #d88100; }
-
-        .box-card {
-            background: white;
-            border: 1px solid #e1e6eb;
-            border-radius: 10px;
-            padding: 11px 12px;
-            margin-bottom: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        .btn-equal-catalog:active { transform: scale(0.98); }
+        .btn-create-prod-trigger {
+            background: var(--m-green);
+            color: white;
+            border: 1px solid var(--m-green-dark);
         }
-        .box-label {
-            display: block;
-            font-size: 12px;
-            font-weight: bold;
-            color: #555;
-            margin-bottom: 6px;
-        }
-
-        .fold-bar {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 12px;
-            justify-content: flex-end;
-        }
-        .btn-fold-toggle {
+        .btn-fold-equal {
             background: #eef2ef;
             border: 1px solid #c5d3c8;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            cursor: pointer;
             color: var(--m-green-dark);
-            font-weight: bold;
         }
-        .btn-fold-toggle:active { background: #dde6df; }
+        .btn-fold-equal:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
 
         .action-row { 
             display: flex; 
@@ -461,9 +540,22 @@
         .filtro-seccion-item { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #eee; font-size: 14px; }
         .filtro-seccion-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--m-green); }
 
+        .rules-box {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 11px;
+            overflow-x: auto;
+            white-space: pre;
+            margin-top: 6px;
+            margin-bottom: 8px;
+        }
+
         #toast {
             position: fixed;
-            bottom: 95px;
+            bottom: 30px;
             left: 50%;
             transform: translateX(-50%);
             background: #2b303a;
@@ -492,7 +584,7 @@
         <h2 style="color:var(--m-green); margin-bottom: 6px;">🛒 Lista Compra Mercadona</h2>
         <p style="color: #666; margin-bottom: 25px; font-size: 14px;">Acceso por cuenta autorizada</p>
         
-        <div id="error-auth" class="hidden" style="background: #ffebee; color: #dc3545; padding: 12px 18px; border-radius: 8px; border: 1px solid #f5c6cb; margin-bottom: 20px; font-size: 13px; text-align: center; max-width: 320px;">
+        <div id="error-auth" class="hidden" style="background: #ffebee; color: #dc3545; padding: 12px 18px; border-radius: 8px; border: 1px solid #f5c6cb; margin-bottom: 20px; font-size: 13px; text-align: center; max-width: 340px;">
             ⛔ <b>Acceso denegado:</b><br><span id="error-auth-msg">Tu cuenta no está autorizada para utilizar esta aplicación.</span>
         </div>
 
@@ -525,7 +617,7 @@
         <div class="modal-content">
             <h3 style="margin-top:0; color:var(--m-green);" id="modal-edicion-titulo">Editar Producto</h3>
             
-            <label style="font-size:12px; font-weight:bold; color:#555;">Nombre Visible / Habitual</label>
+            <label style="font-size:12px; font-weight:bold; color:#555;">Nombre del Producto</label>
             <input type="text" id="edit-visible" class="modal-input" placeholder="Ej. Atún en aceite de oliva" onkeypress="if(event.key==='Enter') guardarEdicion()">
             
             <label style="font-size:12px; font-weight:bold; color:#555;">Pasillo del Supermercado</label>
@@ -541,7 +633,7 @@
 
     <div id="modal-gestion-catalogo" class="modal-overlay hidden">
         <div class="modal-content">
-            <h3 style="margin-top:0; color:var(--m-green);">Gestión de Catálogos</h3>
+            <h3 style="margin-top:0; color:var(--m-green);">Gestión de Catálogos y Usuarios</h3>
             
             <div class="modal-section-card">
                 <h4>Renombrar catálogo actual</h4>
@@ -553,11 +645,42 @@
 
             <div class="modal-section-card">
                 <h4>Miembros autorizados en este catálogo</h4>
+                <p style="font-size:11px; color:#666; margin:0 0 8px 0;">Al añadir un correo aquí, se guarda en este catálogo y en la lista global de acceso autorizado para que pueda entrar sin tocar las reglas manualmente.</p>
                 <div id="lista-usuarios-autorizados-catalogo" style="max-height: 140px; overflow-y: auto; margin-bottom: 8px;"></div>
                 
                 <div style="display:flex; gap:6px; margin-top:8px;">
                     <input type="email" id="input-nuevo-miembro-email" class="modal-input" style="margin:0; flex:1; padding:8px; font-size:13px;" placeholder="correo@gmail.com..." onkeypress="if(event.key==='Enter') agregarNuevoMiembroACatalogo()">
                     <button class="primary" style="margin:0; width:auto; padding: 8px 12px; font-size:13px;" onclick="agregarNuevoMiembroACatalogo()">Añadir</button>
+                </div>
+            </div>
+
+            <div class="modal-section-card" id="seccion-admin-usuarios">
+                <h4>Administración global de usuarios autorizados</h4>
+                <p style="font-size:11px; color:#666; margin:0 0 8px 0;">Usuarios autorizados a entrar en la aplicación o crear catálogos propios.</p>
+                <div id="lista-usuarios-globales" style="max-height: 130px; overflow-y: auto; margin-bottom: 8px;"></div>
+                <div style="display:flex; gap:6px; margin-bottom: 8px;">
+                    <input type="email" id="input-nuevo-usuario-global" class="modal-input" style="margin:0; flex:1; padding:8px; font-size:13px;" placeholder="nuevo.usuario@gmail.com..." onkeypress="if(event.key==='Enter') agregarUsuarioGlobal()">
+                    <button class="primary" style="margin:0; width:auto; padding: 8px 12px; font-size:13px; background:#005b26;" onclick="agregarUsuarioGlobal()">Autorizar</button>
+                </div>
+                <button class="btn-config" style="width:100%; border-radius:8px;" onclick="toggleReglasFirebase()">Ver / Copiar reglas dinámicas RTDB (solo una vez en Firebase)</button>
+                <div id="contenedor-reglas-rtdb" class="hidden">
+                    <div class="rules-box" id="texto-reglas-rtdb">{
+  "rules": {
+    "mercadona": {
+      "usuariosAutorizados": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('mercadona/usuariosAutorizados').child(auth.token.email.replace('.', '_')).exists() || auth.token.email == 'verdeguer279@gmail.com')"
+      },
+      "catalogos": {
+        ".read": "auth != null",
+        "$catId": {
+          ".write": "auth != null && (data.child('miembros').child(auth.token.email.replace('.', '_')).exists() || (!data.exists() && root.child('mercadona/usuariosAutorizados').child(auth.token.email.replace('.', '_')).exists()) || auth.token.email == 'verdeguer279@gmail.com')"
+        }
+      }
+    }
+  }
+}</div>
+                    <button class="primary" style="padding:7px; font-size:12px; background:#334155;" onclick="copiarReglasRTDB()">Copiar reglas al portapapeles</button>
                 </div>
             </div>
 
@@ -594,7 +717,7 @@
 
     <div id="modal-secciones" class="modal-overlay hidden">
         <div class="modal-content">
-            <h3 style="margin-top:0; color:var(--m-green);">Gestionar Pasillos</h3>
+            <h3 style="margin-top:0; color:var(--m-green);">Gestión de Pasillos</h3>
             <p style="font-size: 12px; color: #666; margin-top: 0;">Organiza el orden de pasillos para tu recorrido en tienda.</p>
             
             <div id="lista-secciones-editar" style="margin-bottom: 12px;"></div>
@@ -640,8 +763,16 @@
                     <button class="btn-header-logout" onclick="logout()" title="Cerrar sesión">Salir</button>
                 </div>
             </div>
+
+            <div class="header-middle">
+                <button id="header-add-btn" class="btn-header-plus-wrap" onclick="irAlCatalogoYBuscador()" title="Ir al catálogo de productos para añadir a la lista">
+                    <span class="btn-header-plus-icon">+</span>
+                    <span class="btn-header-plus-text">Añadir a la lista</span>
+                </button>
+            </div>
+
             <div class="header-bottom">
-                <div class="family-pill" onclick="abrirModalGestionCatalogo()" title="Gestionar, renombrar, cambiar o crear catálogos">
+                <div class="family-pill" onclick="abrirModalGestionCatalogo()" title="Gestionar catálogos y miembros">
                     <span id="family-badge-name">2014 DLV</span>
                 </div>
                 <div style="font-size:12px; color:rgba(255,255,255,0.9); font-weight:500;">
@@ -651,8 +782,8 @@
         </header>
 
         <div class="tabs-mobile">
-            <div class="tab active" onclick="switchTab('lista')" id="tab-lista">Lista Actual</div>
-            <div class="tab" onclick="switchTab('catalogo')" id="tab-catalogo">Catálogo</div>
+            <div class="tab active" onclick="switchTab('lista')" id="tab-lista">Lista compra</div>
+            <div class="tab" onclick="switchTab('catalogo')" id="tab-catalogo">Catálogo de productos</div>
         </div>
 
         <div class="app-grid">
@@ -660,18 +791,10 @@
             <div id="panel-lista" class="panel active">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
                     <div>
-                        <h3 class="panel-title" style="margin:0; border:none;">Lista Actual</h3>
+                        <h3 class="panel-title" style="margin:0; border:none;">Lista compra</h3>
                         <div style="font-size: 12px; color: #888;">Artículos pendientes de comprar</div>
                     </div>
                     <span class="badge" style="background:var(--m-orange);"><span id="contador-lista">0</span> artículos</span>
-                </div>
-
-                <div class="box-card">
-                    <label class="box-label" for="buscador-rapido-lista">Añadir producto sin categorizar</label>
-                    <div style="display:flex; gap: 8px;">
-                        <input type="text" id="buscador-rapido-lista" class="search-bar" placeholder="Ej: leche, huevos..." onkeypress="if(event.key==='Enter') agregarRapidoDesdeLista()">
-                        <button class="primary" style="width: auto; margin:0; padding: 0 16px; white-space:nowrap;" onclick="agregarRapidoDesdeLista()">Añadir</button>
-                    </div>
                 </div>
 
                 <div id="active-list">
@@ -681,15 +804,8 @@
                         <button id="btn-deshacer" class="btn-action btn-action-deshacer hidden" onclick="deshacerUltimaAccion()">Deshacer</button>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
-                        <div style="display: flex; gap: 6px; align-items: center; flex: 1;">
-                            <label style="font-size: 12px; color: #555; font-weight: bold; white-space: nowrap;">Orden:</label>
-                            <select id="orden-lista" class="select-bar" style="margin: 0; flex: 1; padding: 8px;" onchange="cambiarOrdenLista()">
-                                <option value="seccion">Por Pasillo</option>
-                                <option value="alfa">Alfabético</option>
-                            </select>
-                        </div>
-                        <button class="btn-config" onclick="abrirModalFiltroSecciones()">Pasillos</button>
+                    <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 12px;">
+                        <button class="btn-config" onclick="abrirModalFiltroSecciones()">Filtrar Pasillos</button>
                     </div>
 
                     <div id="items-comprando"></div>
@@ -698,9 +814,9 @@
 
             <div id="panel-catalogo" class="panel">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                    <h3 class="panel-title" style="margin:0; border:none;">Catálogo</h3>
+                    <h3 class="panel-title" style="margin:0; border:none;">Catálogo de productos</h3>
                     <div style="display: flex; gap: 8px; align-items: center;">
-                        <button class="btn-config" onclick="abrirModalSecciones()">Pasillos</button>
+                        <button class="btn-config" onclick="abrirModalSecciones()">Gestión de pasillos</button>
                         <span class="badge"><span id="contador-productos">0</span> prods</span>
                     </div>
                 </div>
@@ -710,23 +826,12 @@
                         <input type="text" id="buscador" class="search-bar" placeholder="Buscar alimento (ej: atun, pan)..." oninput="filtrarCatalogoInstaneamente()" onclick="limpiarAlEnfocarBuscador()" onfocus="limpiarAlEnfocarBuscador()">
                         <button class="clear-search-btn hidden" id="btn-clear-search" onclick="limpiarBusqueda()" title="Limpiar">×</button>
                     </div>
-                    <select id="orden-catalogo" class="select-bar" onchange="renderizarCatalogo()">
-                        <option value="seccion">Por Pasillo</option>
-                        <option value="alfa">A - Z</option>
-                        <option value="consumos">Habituales</option>
-                    </select>
+                    <button type="button" class="btn-buscar-static" tabindex="-1">Buscar</button>
                 </div>
 
-                <div class="fold-bar" id="fold-controls">
-                    <button id="btn-toggle-plegar-pasillos" class="btn-fold-toggle" onclick="alternarPlegadoTodosPasillos()">Plegar pasillos</button>
-                </div>
-
-                <div class="box-card">
-                    <label class="box-label" for="nuevo-producto">Crear nuevo producto</label>
-                    <div style="display: flex; gap: 8px;">
-                        <input type="text" id="nuevo-producto" class="search-bar" style="margin:0;" placeholder="Nombre del nuevo producto..." onkeypress="if(event.key==='Enter') abrirModalParaCrearNuevoAlimento()">
-                        <button class="primary" style="width: auto; margin:0; padding: 0 16px; white-space:nowrap;" onclick="abrirModalParaCrearNuevoAlimento()">Guardar</button>
-                    </div>
+                <div class="catalog-dual-buttons">
+                    <button id="btn-crear-nuevo-producto" class="btn-equal-catalog btn-create-prod-trigger" onclick="abrirModalParaCrearNuevoAlimento()">Crear nuevo producto</button>
+                    <button id="btn-toggle-plegar-pasillos" class="btn-equal-catalog btn-fold-equal" onclick="alternarPlegadoTodosPasillos()">Plegar pasillos</button>
                 </div>
 
                 <div id="items-catalogo"></div>
@@ -734,8 +839,6 @@
 
         </div>
     </div>
-
-    <button id="fab-add" onclick="irAlCatalogoYBuscador()" title="Buscar y Añadir Alimentos">+</button>
 
     <div id="toast">Notificación</div>
 
@@ -753,11 +856,20 @@
         const auth = firebase.auth();
         const firebaseDb = firebase.database();
 
+        const ADMIN_EMAILS = ['verdeguer279@gmail.com'];
+        const BASE_AUTHORIZED_EMAILS = [
+            'verdeguer279@gmail.com',
+            'copg279@gmail.com',
+            'claramorasaez@gmail.com',
+            'rafaverdeguermora@gmail.com'
+        ];
+
         let currentUser = null;
         let idCatalogoActual = "2014_DLV";
         let nombreCatalogoActual = "2014 DLV";
         let catalogosAccesibles = {}; 
         let miembrosCatalogoActual = {};
+        let usuariosGlobalesAutorizados = {};
 
         let datosListaActual = { productos: {}, orden: 'seccion', seccionesVisibles: {} };
         let catalogoProductos = {};
@@ -765,12 +877,15 @@
         let seccionesTemporales = [];
         let filtroSeccionesTemp = {};
 
+        let cantidadesSeleccionadas = {};
+
         let productoEditandoId = null;
         let esCreacionProductoNuevo = false;
 
         let estadoPlegadoSecciones = {};
         let todosPasillosPlegados = false;
         let backupEstadoParaDeshacer = null;
+        let cierreAutomaticoEnCurso = false;
 
         function generarClaveFirebase(nombre) {
             return (nombre || 'Catalogo')
@@ -822,7 +937,6 @@
             document.getElementById('loading-screen').classList.add('hidden');
             document.getElementById('onboarding-screen').classList.add('hidden');
             document.getElementById('app').classList.add('hidden');
-            document.getElementById('fab-add').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
             document.getElementById('error-auth-msg').innerText = mensaje || "Tu cuenta no está autorizada para utilizar esta aplicación.";
             document.getElementById('error-auth').classList.remove('hidden');
@@ -875,7 +989,6 @@
                 document.getElementById('loading-screen').classList.add('hidden');
                 document.getElementById('onboarding-screen').classList.add('hidden');
                 document.getElementById('app').classList.add('hidden');
-                document.getElementById('fab-add').classList.add('hidden');
                 document.getElementById('login-screen').classList.remove('hidden');
             }
         });
@@ -893,9 +1006,48 @@
             return `mercadona/catalogos/${idCatalogoActual}`;
         }
 
+        function sincronizarUsuariosAutorizadosGlobales(nodosCatalogos, callback) {
+            firebaseDb.ref('mercadona/usuariosAutorizados').once('value', snapAuth => {
+                let authMap = snapAuth.val() || {};
+                let huboCambios = false;
+
+                BASE_AUTHORIZED_EMAILS.forEach(em => {
+                    const k = sanitizeEmail(em);
+                    if (!authMap[k]) {
+                        authMap[k] = { email: em, rol: ADMIN_EMAILS.includes(em) ? 'admin' : 'user' };
+                        huboCambios = true;
+                    }
+                });
+
+                Object.values(nodosCatalogos).forEach(cat => {
+                    if (cat && cat.miembros) {
+                        Object.entries(cat.miembros).forEach(([k, val]) => {
+                            if (!authMap[k]) {
+                                const emailReal = (typeof val === 'string' && val.includes('@')) ? val : k.replace(/_/g, '.');
+                                authMap[k] = { email: emailReal, rol: 'user' };
+                                huboCambios = true;
+                            }
+                        });
+                    }
+                });
+
+                usuariosGlobalesAutorizados = authMap;
+                if (huboCambios) {
+                    firebaseDb.ref('mercadona/usuariosAutorizados').update(authMap).finally(() => {
+                        if (callback) callback(authMap);
+                    });
+                } else {
+                    if (callback) callback(authMap);
+                }
+            }, () => {
+                if (callback) callback({});
+            });
+        }
+
         function verificarAccesoYCatalogos(user) {
-            const userEmailKey = sanitizeEmail(user.email);
-            const emailsFamiliaBase = ['verdeguer279_gmail_com', 'copg279_gmail_com', 'claramorasaez_gmail_com', 'rafaverdeguermora_gmail_com'];
+            const userEmail = (user.email || '').toLowerCase().trim();
+            const userEmailKey = sanitizeEmail(userEmail);
+            const emailsFamiliaBase = BASE_AUTHORIZED_EMAILS.map(sanitizeEmail);
 
             firebaseDb.ref('mercadona/catalogos').once('value', snapCatalogos => {
                 let nodosCatalogos = snapCatalogos.val() || {};
@@ -913,39 +1065,48 @@
                                 firebaseDb.ref(`mercadona/catalogos/${clave}`).set(nodosCatalogos[clave]);
                             });
                         }
-                        continuarCargaCatalogos(nodosCatalogos, userEmailKey, emailsFamiliaBase, user);
+                        sincronizarUsuariosAutorizadosGlobales(nodosCatalogos, (authMap) => {
+                            continuarCargaCatalogos(nodosCatalogos, userEmail, userEmailKey, emailsFamiliaBase, authMap);
+                        });
                     }, err => {
                         if (err && err.code === 'PERMISSION_DENIED') {
-                            auth.signOut().then(() => mostrarAccesoDenegado("Acceso denegado: tu cuenta no está autorizada en las reglas de Firebase."));
+                            auth.signOut().then(() => mostrarAccesoDenegado("Acceso denegado en Firebase. Asegúrate de haber aplicado las reglas dinámicas en Firebase."));
                         }
                     });
                 } else {
-                    continuarCargaCatalogos(nodosCatalogos, userEmailKey, emailsFamiliaBase, user);
+                    sincronizarUsuariosAutorizadosGlobales(nodosCatalogos, (authMap) => {
+                        continuarCargaCatalogos(nodosCatalogos, userEmail, userEmailKey, emailsFamiliaBase, authMap);
+                    });
                 }
             }, err => {
                 if (err && err.code === 'PERMISSION_DENIED') {
-                    auth.signOut().then(() => mostrarAccesoDenegado("Acceso denegado: tu cuenta no está autorizada en las reglas de Firebase."));
+                    auth.signOut().then(() => mostrarAccesoDenegado("Acceso denegado: tu cuenta no está autorizada o falta configurar las reglas dinámicas."));
                 } else {
                     mostrarAccesoDenegado("No se pudo verificar el acceso.");
                 }
             });
         }
 
-        function continuarCargaCatalogos(nodosCatalogos, userEmailKey, emailsFamiliaBase, user) {
+        function continuarCargaCatalogos(nodosCatalogos, userEmail, userEmailKey, emailsFamiliaBase, authMap) {
             catalogosAccesibles = {};
+            const esAdmin = ADMIN_EMAILS.includes(userEmail);
 
             Object.keys(nodosCatalogos).forEach(clave => {
                 const cat = nodosCatalogos[clave];
                 const miembros = cat.miembros || {};
-                const esMiembro = miembros[userEmailKey] || cat.creador === user.email;
+                const esMiembro = Boolean(miembros[userEmailKey]) || (cat.creador || '').toLowerCase() === userEmail;
                 const esFamiliaBase = (clave.toLowerCase().includes('2014') && emailsFamiliaBase.includes(userEmailKey));
 
-                if (esMiembro || esFamiliaBase) {
+                if (esMiembro || esFamiliaBase || esAdmin) {
                     catalogosAccesibles[clave] = cat;
+                    if (esMiembro && miembros[userEmailKey] === true) {
+                        firebaseDb.ref(`mercadona/catalogos/${clave}/miembros/${userEmailKey}`).set(userEmail);
+                    }
                 }
             });
 
             const claves = Object.keys(catalogosAccesibles);
+            const autorizadoGlobal = Boolean(authMap[userEmailKey]) || emailsFamiliaBase.includes(userEmailKey) || esAdmin;
 
             if (claves.length > 0) {
                 const preferida = localStorage.getItem(`mercadona_catalogo_pref_${userEmailKey}`);
@@ -959,14 +1120,17 @@
                 nombreCatalogoActual = catalogosAccesibles[idCatalogoActual].nombre || idCatalogoActual;
                 iniciarAppCatalogo();
             } else if (emailsFamiliaBase.includes(userEmailKey)) {
-                inicializarCatalogoBase2014(user.email);
-            } else {
+                inicializarCatalogoBase2014(userEmail);
+            } else if (autorizadoGlobal) {
                 document.getElementById('loading-screen').classList.add('hidden');
                 document.getElementById('app').classList.add('hidden');
-                document.getElementById('fab-add').classList.add('hidden');
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('onboarding-screen').classList.remove('hidden');
                 document.getElementById('input-nombre-catalogo-propio').value = '';
+            } else {
+                auth.signOut().then(() => {
+                    mostrarAccesoDenegado(`La cuenta ${userEmail} no ha sido autorizada todavía por el administrador.`);
+                });
             }
         }
 
@@ -1027,6 +1191,11 @@
                 }
             };
 
+            firebaseDb.ref('mercadona/usuariosAutorizados').on('value', snap => {
+                usuariosGlobalesAutorizados = snap.val() || {};
+                renderizarUsuariosGlobalesEnModal();
+            });
+
             firebaseDb.ref(`${basePath}/nombre`).on('value', snap => {
                 const nom = snap.val();
                 if (nom) {
@@ -1080,11 +1249,10 @@
             firebaseDb.ref(`${basePath}/listaActiva`).on('value', snap => {
                 datosListaActual = snap.val() || { productos: {}, orden: 'seccion', seccionesVisibles: {} };
                 if (!datosListaActual.productos) datosListaActual.productos = {};
-                document.getElementById('orden-lista').value = datosListaActual.orden || 'seccion';
+                datosListaActual.orden = 'seccion';
                 
                 document.getElementById('loading-screen').classList.add('hidden');
                 document.getElementById('app').classList.remove('hidden');
-                document.getElementById('fab-add').classList.remove('hidden');
                 renderizarListaActual();
                 renderizarCatalogo();
             }, manejarError);
@@ -1094,6 +1262,7 @@
             document.getElementById('input-renombrar-catalogo').value = nombreCatalogoActual;
             document.getElementById('input-nuevo-catalogo-nombre').value = '';
             document.getElementById('input-nuevo-miembro-email').value = '';
+            document.getElementById('input-nuevo-usuario-global').value = '';
 
             const select = document.getElementById('select-cambiar-catalogo');
             select.innerHTML = '';
@@ -1109,11 +1278,24 @@
 
             document.getElementById('card-cambiar-catalogo').style.display = claves.length > 1 ? 'block' : 'none';
             renderizarMiembrosEnModal();
+            renderizarUsuariosGlobalesEnModal();
             document.getElementById('modal-gestion-catalogo').classList.remove('hidden');
         }
 
         function cerrarModalGestionCatalogo() {
             document.getElementById('modal-gestion-catalogo').classList.add('hidden');
+        }
+
+        function toggleReglasFirebase() {
+            const box = document.getElementById('contenedor-reglas-rtdb');
+            box.classList.toggle('hidden');
+        }
+
+        function copiarReglasRTDB() {
+            const texto = document.getElementById('texto-reglas-rtdb').innerText;
+            navigator.clipboard.writeText(texto).then(() => {
+                mostrarToast("Reglas copiadas al portapapeles");
+            });
         }
 
         function renderizarMiembrosEnModal() {
@@ -1136,6 +1318,27 @@
             });
         }
 
+        function renderizarUsuariosGlobalesEnModal() {
+            const cont = document.getElementById('lista-usuarios-globales');
+            if (!cont) return;
+            cont.innerHTML = '';
+            const entries = Object.entries(usuariosGlobalesAutorizados);
+            if (entries.length === 0) {
+                cont.innerHTML = '<div style="color:#888; font-size:12px; font-style:italic;">Sin usuarios globales cargados.</div>';
+                return;
+            }
+            entries.forEach(([key, val]) => {
+                const emailMostrar = (val && val.email) ? val.email : key.replace(/_/g, '.');
+                const esAdmin = ADMIN_EMAILS.includes(emailMostrar.toLowerCase());
+                cont.innerHTML += `
+                    <div class="user-member-row">
+                        <span>${emailMostrar} ${esAdmin ? '<b>(Admin)</b>' : ''}</span>
+                        ${esAdmin ? '' : `<button class="btn-del-member" onclick="eliminarUsuarioGlobal('${key}', '${emailMostrar}')" title="Revocar acceso global">✕</button>`}
+                    </div>
+                `;
+            });
+        }
+
         function agregarNuevoMiembroACatalogo() {
             const inp = document.getElementById('input-nuevo-miembro-email');
             const email = (inp.value || '').trim().toLowerCase();
@@ -1147,10 +1350,35 @@
             const emailKey = sanitizeEmail(email);
             const basePath = getCatalogBasePath();
 
-            firebaseDb.ref(`${basePath}/miembros/${emailKey}`).set(email).then(() => {
+            Promise.all([
+                firebaseDb.ref(`${basePath}/miembros/${emailKey}`).set(email),
+                firebaseDb.ref(`mercadona/usuariosAutorizados/${emailKey}`).set({ email: email, rol: 'user' })
+            ]).then(() => {
                 inp.value = '';
-                mostrarToast(`Miembro ${email} añadido a este catálogo`);
+                mostrarToast(`Miembro ${email} autorizado y añadido`);
             });
+        }
+
+        function agregarUsuarioGlobal() {
+            const inp = document.getElementById('input-nuevo-usuario-global');
+            const email = (inp.value || '').trim().toLowerCase();
+            if (!email || !email.includes('@')) {
+                alert("Introduce un correo electrónico válido.");
+                return;
+            }
+            const emailKey = sanitizeEmail(email);
+            firebaseDb.ref(`mercadona/usuariosAutorizados/${emailKey}`).set({ email: email, rol: 'user' }).then(() => {
+                inp.value = '';
+                mostrarToast(`Usuario ${email} autorizado en la app`);
+            });
+        }
+
+        function eliminarUsuarioGlobal(key, email) {
+            if (confirm(`¿Revocar el acceso global a la aplicación para ${email}?`)) {
+                firebaseDb.ref(`mercadona/usuariosAutorizados/${key}`).remove().then(() => {
+                    mostrarToast("Acceso global revocado");
+                });
+            }
         }
 
         function eliminarMiembroDeCatalogo(key, email) {
@@ -1236,7 +1464,8 @@
                     return;
                 }
                 const userEmailKey = sanitizeEmail(currentUser.email);
-                guardarNodoCatalogoEnFirebase(clave, nombre, [userEmailKey], contenidoJson, () => {
+                const miembrosMap = { [userEmailKey]: currentUser.email };
+                guardarNodoCatalogoEnFirebase(clave, nombre, miembrosMap, contenidoJson, () => {
                     document.getElementById('onboarding-screen').classList.add('hidden');
                     idCatalogoActual = clave;
                     nombreCatalogoActual = nombre;
@@ -1267,7 +1496,7 @@
                     const userEmailKey = sanitizeEmail(currentUser.email);
                     miembrosActuales[userEmailKey] = currentUser.email;
 
-                    guardarNodoCatalogoEnFirebase(clave, nombre, Object.keys(miembrosActuales), contenidoJson, () => {
+                    guardarNodoCatalogoEnFirebase(clave, nombre, miembrosActuales, contenidoJson, () => {
                         cerrarModalGestionCatalogo();
                         idCatalogoActual = clave;
                         nombreCatalogoActual = nombre;
@@ -1277,10 +1506,7 @@
             });
         }
 
-        function guardarNodoCatalogoEnFirebase(clave, nombre, miembrosKeysArray, datosJsonImportados, callbackExito) {
-            const miembrosMap = {};
-            miembrosKeysArray.forEach(k => { miembrosMap[k] = true; });
-
+        function guardarNodoCatalogoEnFirebase(clave, nombre, miembrosMap, datosJsonImportados, callbackExito) {
             const seccionesBaseLimpias = [
                 { id: "Sin Sección / Pasillo", nombre: "Sin Sección / Pasillo" },
                 { id: "Fruta y Verdura", nombre: "Fruta y Verdura" },
@@ -1441,10 +1667,34 @@
             renderizarCatalogo();
         }
 
+        function cambiarCantidadPreviaCatalogo(key, delta, event) {
+            if (event) event.stopPropagation();
+            const actual = cantidadesSeleccionadas[key] || 1;
+            const nueva = Math.max(1, actual + delta);
+            cantidadesSeleccionadas[key] = nueva;
+            const span = document.getElementById(`qty-cat-${key}`);
+            if (span) span.innerText = nueva;
+        }
+
+        function agregarDesdeCatalogoConCantidad(key, event) {
+            if (event) event.stopPropagation();
+            const qty = cantidadesSeleccionadas[key] || 1;
+            const basePath = getCatalogBasePath();
+            const prod = catalogoProductos[key] || {};
+            const nombre = prod.nombrePersonalizado || prod.nombre || key;
+
+            firebaseDb.ref(`${basePath}/listaActiva/productos/${key}`).set({
+                comprado: false,
+                cantidad: qty
+            }).then(() => {
+                cantidadesSeleccionadas[key] = 1;
+                mostrarToast(`${qty} × "${nombre}" añadido a la lista`);
+            });
+        }
+
         function renderizarCatalogo() {
             const cont = document.getElementById('items-catalogo');
             const busquedaNorm = normalizarTexto(document.getElementById('buscador').value || '');
-            const orden = document.getElementById('orden-catalogo').value;
             
             let keys = Object.keys(catalogoProductos);
             
@@ -1455,11 +1705,9 @@
                 return busquedaNorm.length === 0 || nVis.includes(busquedaNorm) || nOrig.includes(busquedaNorm);
             });
 
-            const foldBar = document.getElementById('fold-controls');
-            if (orden === 'seccion' && busquedaNorm.length === 0) {
-                foldBar.classList.remove('hidden');
-            } else {
-                foldBar.classList.add('hidden');
+            const btnFold = document.getElementById('btn-toggle-plegar-pasillos');
+            if (btnFold) {
+                btnFold.disabled = !(busquedaNorm.length === 0);
             }
 
             const dibujarTarjeta = (key) => {
@@ -1467,10 +1715,18 @@
                 const nombreVisual = prod.nombrePersonalizado || prod.nombre || prod.nombreOriginal || "";
                 const seccion = limpiarTextoPasillo(prod.seccion || obtenerNombrePasilloSinAsignar());
                 const estaEnLista = datosListaActual && datosListaActual.productos && datosListaActual.productos[key];
+                const qtySel = cantidadesSeleccionadas[key] || 1;
                 
-                let actionBtn = estaEnLista 
-                    ? `<div onclick="quitarDelCatalogo('${key}', event)" style="color: var(--m-green); font-size: 24px; padding: 0 8px; cursor: pointer;" title="Quitar de la lista">✓</div>` 
-                    : `<button class="btn-add" onclick="updateQty('${key}', 1, event)">+</button>`;
+                let actionControls = estaEnLista 
+                    ? `<div onclick="quitarDelCatalogo('${key}', event)" style="color: var(--m-green); font-size: 22px; font-weight: bold; padding: 0 8px; cursor: pointer;" title="Quitar de la lista">✓ (${estaEnLista.cantidad || 1})</div>` 
+                    : `
+                        <div class="qty-picker-group" onclick="event.stopPropagation()">
+                            <button class="qty-picker-btn" onclick="cambiarCantidadPreviaCatalogo('${key}', -1, event)">-</button>
+                            <span class="qty-picker-val" id="qty-cat-${key}">${qtySel}</span>
+                            <button class="qty-picker-btn" onclick="cambiarCantidadPreviaCatalogo('${key}', 1, event)">+</button>
+                        </div>
+                        <button class="btn-add" onclick="agregarDesdeCatalogoConCantidad('${key}', event)">Añadir</button>
+                    `;
 
                 return `
                     <div class="card">
@@ -1480,58 +1736,48 @@
                                 <button class="badge-card-section" onclick="event.stopPropagation(); abrirEdicionExistente('${key}')">${seccion}</button>
                             </div>
                         </div>
-                        ${actionBtn}
+                        ${actionControls}
                     </div>
                 `;
             };
 
             let htmlContent = '';
 
-            if (orden === 'seccion') {
-                let estructurado = {};
-                keysFiltradas.forEach(key => {
-                    const sec = limpiarTextoPasillo(catalogoProductos[key].seccion || obtenerNombrePasilloSinAsignar());
-                    if (!estructurado[sec]) estructurado[sec] = [];
-                    estructurado[sec].push(key);
-                });
+            let estructurado = {};
+            keysFiltradas.forEach(key => {
+                const sec = limpiarTextoPasillo(catalogoProductos[key].seccion || obtenerNombrePasilloSinAsignar());
+                if (!estructurado[sec]) estructurado[sec] = [];
+                estructurado[sec].push(key);
+            });
 
-                const ordenSecciones = seccionesPersonalizadas.map(s => s.id);
-                const seccionesOrdenadas = Object.keys(estructurado).sort((a, b) => {
-                    const idxA = ordenSecciones.indexOf(a);
-                    const idxB = ordenSecciones.indexOf(b);
-                    if (idxA === -1 && idxB === -1) return a.localeCompare(b);
-                    if (idxA === -1) return 1;
-                    if (idxB === -1) return -1;
-                    return idxA - idxB;
-                });
+            const ordenSecciones = seccionesPersonalizadas.map(s => s.id);
+            const seccionesOrdenadas = Object.keys(estructurado).sort((a, b) => {
+                const idxA = ordenSecciones.indexOf(a);
+                const idxB = ordenSecciones.indexOf(b);
+                if (idxA === -1 && idxB === -1) return a.localeCompare(b);
+                if (idxA === -1) return 1;
+                if (idxB === -1) return -1;
+                return idxA - idxB;
+            });
 
-                seccionesOrdenadas.forEach(secName => {
-                    estructurado[secName].sort((a,b) => (catalogoProductos[a].nombrePersonalizado || "").localeCompare(catalogoProductos[b].nombrePersonalizado || ""));
-                    
-                    const estaPlegada = busquedaNorm.length === 0 ? !!estadoPlegadoSecciones[secName] : false;
-                    const flecha = estaPlegada ? '▶' : '▼';
-                    const conteo = estructurado[secName].length;
+            seccionesOrdenadas.forEach(secName => {
+                estructurado[secName].sort((a,b) => (catalogoProductos[a].nombrePersonalizado || "").localeCompare(catalogoProductos[b].nombrePersonalizado || ""));
+                
+                const estaPlegada = busquedaNorm.length === 0 ? !!estadoPlegadoSecciones[secName] : false;
+                const flecha = estaPlegada ? '▶' : '▼';
+                const conteo = estructurado[secName].length;
 
-                    htmlContent += `
-                        <div class="section-group-title" onclick="toggleSeccionPlegada('${secName.replace(/'/g, "\\'")}')">
-                            <span>${secName} (${conteo})</span>
-                            <span class="section-toggle-icon">${flecha}</span>
-                        </div>
-                    `;
+                htmlContent += `
+                    <div class="section-group-title" onclick="toggleSeccionPlegada('${secName.replace(/'/g, "\'")}')">
+                        <span>${secName} (${conteo})</span>
+                        <span class="section-toggle-icon">${flecha}</span>
+                    </div>
+                `;
 
-                    if (!estaPlegada) {
-                        estructurado[secName].forEach(k => htmlContent += dibujarTarjeta(k));
-                    }
-                });
-            } else {
-                if (orden === 'alfa') {
-                    keysFiltradas.sort((a,b) => (catalogoProductos[a].nombrePersonalizado || "").localeCompare(catalogoProductos[b].nombrePersonalizado || ""));
-                } else if (orden === 'consumos') {
-                    keysFiltradas.sort((a,b) => obtenerPuntuacionHabitual(b) - obtenerPuntuacionHabitual(a));
-                    if (busquedaNorm.length === 0) keysFiltradas = keysFiltradas.slice(0, 25);
+                if (!estaPlegada) {
+                    estructurado[secName].forEach(k => htmlContent += dibujarTarjeta(k));
                 }
-                keysFiltradas.forEach(k => htmlContent += dibujarTarjeta(k));
-            }
+            });
             
             cont.innerHTML = htmlContent || `<p style="text-align:center; color:#999; padding:25px;">No se encontraron alimentos.</p>`;
         }
@@ -1559,13 +1805,12 @@
                 cont.innerHTML = `
                     <div style="text-align: center; padding: 35px 0;">
                         <p style="color: #666; font-size: 14px;">La lista de compra está vacía</p>
-                        <button class="primary" onclick="irAlCatalogoYBuscador()">Abrir Catálogo y Buscar</button>
+                        <button class="primary" onclick="irAlCatalogoYBuscador()">Abrir Catálogo de productos</button>
                     </div>
                 `;
                 return;
             }
 
-            const orden = datosListaActual.orden || 'seccion';
             const seccionesVisibles = datosListaActual.seccionesVisibles || {};
             
             const pendientes = keys.filter(k => !prods[k].comprado);
@@ -1573,34 +1818,31 @@
 
             let htmlContent = '';
 
-            if (orden === 'seccion') {
-                let estructurado = {};
-                pendientes.forEach(k => {
-                    const sec = limpiarTextoPasillo(catalogoProductos[k]?.seccion || obtenerNombrePasilloSinAsignar());
-                    if (!estructurado[sec]) estructurado[sec] = [];
-                    estructurado[sec].push({ key: k, datos: prods[k] });
-                });
+            let estructurado = {};
+            pendientes.forEach(k => {
+                const sec = limpiarTextoPasillo(catalogoProductos[k]?.seccion || obtenerNombrePasilloSinAsignar());
+                if (!estructurado[sec]) estructurado[sec] = [];
+                estructurado[sec].push({ key: k, datos: prods[k] });
+            });
 
-                const ordenSecciones = seccionesPersonalizadas.map(s => s.id);
-                const seccionesOrdenadas = Object.keys(estructurado).sort((a, b) => {
-                    const idxA = ordenSecciones.indexOf(a);
-                    const idxB = ordenSecciones.indexOf(b);
-                    if (idxA === -1 && idxB === -1) return a.localeCompare(b);
-                    if (idxA === -1) return 1;
-                    if (idxB === -1) return -1;
-                    return idxA - idxB;
-                });
+            const ordenSecciones = seccionesPersonalizadas.map(s => s.id);
+            const seccionesOrdenadas = Object.keys(estructurado).sort((a, b) => {
+                const idxA = ordenSecciones.indexOf(a);
+                const idxB = ordenSecciones.indexOf(b);
+                if (idxA === -1 && idxB === -1) return a.localeCompare(b);
+                if (idxA === -1) return 1;
+                if (idxB === -1) return -1;
+                return idxA - idxB;
+            });
 
-                seccionesOrdenadas.forEach(secName => {
-                    if (seccionesVisibles[secName] === false) return;
-                    htmlContent += `<div class="section-group-title" style="cursor:default;"><span>${secName}</span></div>`;
-                    htmlContent += renderizarTarjetasLista(estructurado[secName]);
-                });
-            } else {
-                let items = pendientes.map(k => ({ key: k, datos: prods[k] }));
-                items.sort((a,b) => (catalogoProductos[a.key]?.nombrePersonalizado || "").localeCompare(catalogoProductos[b.key]?.nombrePersonalizado || ""));
-                htmlContent += renderizarTarjetasLista(items);
-            }
+            seccionesOrdenadas.forEach(secName => {
+                if (seccionesVisibles[secName] === false) return;
+                estructurado[secName].sort((a, b) =>
+                    (catalogoProductos[a.key]?.nombrePersonalizado || "").localeCompare(catalogoProductos[b.key]?.nombrePersonalizado || "")
+                );
+                htmlContent += `<div class="section-group-title" style="cursor:default;"><span>${secName}</span></div>`;
+                htmlContent += renderizarTarjetasLista(estructurado[secName]);
+            });
 
             if (comprados.length > 0) {
                 htmlContent += `<div class="section-group-title" style="background:#eaf7ed; color:var(--m-green-dark); border-left-color:var(--m-green); margin-top:22px; cursor:default;"><span>EN EL CARRO (${comprados.length})</span></div>`;
@@ -1666,11 +1908,12 @@
             }
         }
 
-        function finalizarCompra() {
+        function finalizarCompra(esAutomatico = false) {
             const prods = datosListaActual.productos || {};
             const keys = Object.keys(prods);
             if (keys.length === 0) {
-                mostrarToast("La lista ya está vacía.");
+                if (!esAutomatico) mostrarToast("La lista ya está vacía.");
+                cierreAutomaticoEnCurso = false;
                 return;
             }
 
@@ -1687,7 +1930,13 @@
             });
 
             firebaseDb.ref(`${basePath}/listaActiva/productos`).remove().then(() => {
-                mostrarToast("Compra finalizada. Carro vaciado.");
+                cierreAutomaticoEnCurso = false;
+                mostrarToast(esAutomatico
+                    ? "¡Todos los artículos tachados! Compra finalizada automáticamente."
+                    : "Compra finalizada. Lista nueva lista para empezar."
+                );
+            }).catch(() => {
+                cierreAutomaticoEnCurso = false;
             });
         }
 
@@ -1712,42 +1961,6 @@
             mostrarToast(`${sumados} alimentos habituales añadidos`);
         }
 
-        function agregarRapidoDesdeLista() {
-            const input = document.getElementById('buscador-rapido-lista');
-            const texto = (input.value || '').trim();
-            if (!texto) return;
-
-            const key = generarClaveFirebase(normalizarTexto(texto));
-            const basePath = getCatalogBasePath();
-            const secSinAsignar = obtenerNombrePasilloSinAsignar();
-
-            let currentQty = (datosListaActual && datosListaActual.productos && datosListaActual.productos[key])
-                ? (datosListaActual.productos[key].cantidad || 1)
-                : 0;
-
-            const promesas = [];
-            if (!catalogoProductos[key]) {
-                promesas.push(firebaseDb.ref(`${basePath}/catalogo/${key}`).set({
-                    nombreOriginal: texto.toLowerCase(),
-                    nombrePersonalizado: texto,
-                    seccion: secSinAsignar,
-                    consumos: 1,
-                    vecesComprado: 1
-                }));
-            }
-            promesas.push(firebaseDb.ref(`${basePath}/listaActiva/productos/${key}`).set({
-                comprado: false,
-                cantidad: currentQty + 1
-            }));
-
-            Promise.all(promesas).then(() => {
-                input.value = '';
-                mostrarToast(`"${texto}" añadido`);
-            }).catch(err => {
-                alert("Error al añadir: " + err.message);
-            });
-        }
-
         function updateQty(idProducto, delta, event) {
             if(event) event.stopPropagation();
             const basePath = getCatalogBasePath();
@@ -1760,7 +1973,9 @@
             let newQty = currentQty + delta;
 
             if (newQty <= 0) {
-                firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}`).remove();
+                firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}`).remove().then(() => {
+                    verificarSiTodosTachados();
+                });
                 mostrarToast("Eliminado de la lista");
             } else {
                 if (currentQty === 0) {
@@ -1772,44 +1987,51 @@
             }
         }
 
+        function verificarSiTodosTachados() {
+            if (cierreAutomaticoEnCurso) return;
+            const prods = datosListaActual?.productos || {};
+            const keys = Object.keys(prods);
+            if (keys.length > 0 && keys.every(k => prods[k].comprado === true)) {
+                cierreAutomaticoEnCurso = true;
+                setTimeout(() => {
+                    finalizarCompra(true);
+                }, 450);
+            }
+        }
+
         function toggleCarrito(idProducto, estadoActual) {
             const basePath = getCatalogBasePath();
             const nuevoEstado = !estadoActual;
-            firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}/comprado`).set(nuevoEstado);
+            if (datosListaActual && datosListaActual.productos && datosListaActual.productos[idProducto]) {
+                datosListaActual.productos[idProducto].comprado = nuevoEstado;
+            }
+            firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}/comprado`).set(nuevoEstado).then(() => {
+                if (nuevoEstado) {
+                    verificarSiTodosTachados();
+                }
+            });
         }
 
         function quitarDelCatalogo(idProducto, event) {
             if(event) event.stopPropagation();
             const basePath = getCatalogBasePath();
-            firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}`).remove();
+            firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}`).remove().then(() => {
+                verificarSiTodosTachados();
+            });
             mostrarToast("Quitado de la lista");
         }
 
-        function cambiarOrdenLista() {
-            const orden = document.getElementById('orden-lista').value;
-            const basePath = getCatalogBasePath();
-            firebaseDb.ref(`${basePath}/listaActiva/orden`).set(orden);
-        }
-
         function abrirModalParaCrearNuevoAlimento() {
-            const input = document.getElementById('nuevo-producto');
-            const texto = (input.value || '').trim();
-            if (!texto) {
-                alert("Escribe el nombre del nuevo producto antes de pulsar Guardar.");
-                input.focus();
-                return;
-            }
-
             esCreacionProductoNuevo = true;
-            productoEditandoId = generarClaveFirebase(normalizarTexto(texto));
+            productoEditandoId = null;
 
-            document.getElementById('modal-edicion-titulo').innerText = "Nuevo Producto";
-            document.getElementById('edit-visible').value = texto;
+            document.getElementById('modal-edicion-titulo').innerText = "Crear Nuevo Producto";
+            document.getElementById('edit-visible').value = '';
             document.getElementById('btn-eliminar-prod-modal').style.display = 'none';
 
             renderizarSelectSecciones(obtenerNombrePasilloSinAsignar());
             document.getElementById('modal-edicion').classList.remove('hidden');
-            setTimeout(() => document.getElementById('edit-seccion').focus(), 80);
+            setTimeout(() => document.getElementById('edit-visible').focus(), 80);
         }
 
         function abrirEdicionExistente(id) {
@@ -1836,23 +2058,29 @@
         function guardarEdicion() {
             const nVis = (document.getElementById('edit-visible').value || '').trim();
             const sec = limpiarTextoPasillo(document.getElementById('edit-seccion').value);
-            if (!nVis || !productoEditandoId) return;
+            if (!nVis) {
+                alert("Escribe el nombre del producto.");
+                document.getElementById('edit-visible').focus();
+                return;
+            }
 
             const basePath = getCatalogBasePath();
 
             if (esCreacionProductoNuevo) {
-                firebaseDb.ref(`${basePath}/catalogo/${productoEditandoId}`).set({
+                const nuevoId = generarClaveFirebase(normalizarTexto(nVis));
+                if (!nuevoId) return;
+                firebaseDb.ref(`${basePath}/catalogo/${nuevoId}`).set({
                     nombreOriginal: nVis.toLowerCase(),
                     nombrePersonalizado: nVis,
                     seccion: sec,
                     consumos: 1,
                     vecesComprado: 1
                 }).then(() => {
-                    document.getElementById('nuevo-producto').value = '';
                     cerrarModal();
                     mostrarToast(`"${nVis}" guardado en ${sec}`);
                 });
             } else {
+                if (!productoEditandoId) return;
                 firebaseDb.ref(`${basePath}/catalogo/${productoEditandoId}`).update({
                     nombrePersonalizado: nVis,
                     seccion: sec

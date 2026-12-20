@@ -781,7 +781,6 @@
             </div>
 
             <div class="sheet-body">
-                <!-- PESTAÑA 1: CATÁLOGOS -->
                 <div id="scontent-catalogos">
                     <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">Selecciona catálogo</div>
                     <div id="lista-selector-catalogos-rapido" class="cat-chip-list"></div>
@@ -797,7 +796,6 @@
                     </div>
                 </div>
 
-                <!-- PESTAÑA 2: USUARIOS -->
                 <div id="scontent-usuarios" class="hidden">
                     <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">Miembros de este catálogo</div>
                     <div id="lista-usuarios-autorizados-catalogo" style="max-height:130px; overflow-y:auto; margin-bottom:10px;"></div>
@@ -815,7 +813,6 @@
                     <p id="texto-info-miembros" class="hidden" style="font-size:11px; color:#64748b; margin:6px 0 0 0;">Solo el administrador puede añadir o quitar usuarios.</p>
                 </div>
 
-                <!-- PESTAÑA 3: AJUSTES -->
                 <div id="scontent-ajustes" class="hidden">
                     <div class="modal-section-card">
                         <h4>Renombrar catálogo actual</h4>
@@ -836,30 +833,6 @@
             <div class="sheet-footer">
                 <button type="button" class="primary" style="background:#334155; padding:10px;" onclick="cerrarModalGestionCatalogo()">Salir</button>
             </div>
-        </div>
-    </div>
-            </div>
-            </div>
-<div class="modal-section-card" id="card-crear-catalogo-secundario">
-                <h4>Crear catálogo secundario</h4>
-                <p style="font-size:11px; color:#666; margin:0 0 8px 0;">Se creará como un catálogo independiente con sus propios miembros.</p>
-                
-                <input type="text" id="input-nuevo-catalogo-nombre" class="modal-input" style="margin:0 0 8px 0;" placeholder="Nombre del nuevo catálogo...">
-                
-                <div style="display:flex; gap:6px;">
-                    <button class="primary" style="margin:0; flex:1; background:var(--m-orange); font-size:12px; padding:9px 6px;" onclick="crearCatalogoSecundario(null)">Crear en blanco</button>
-                    <button class="primary" style="margin:0; flex:1; background:#555; font-size:12px; padding:9px 6px;" onclick="pedirJsonParaCatalogo('input-nuevo-catalogo-nombre', false)">Importar JSON</button>
-                    <input type="file" id="input-json-secundario" accept=".json" style="display:none;" onchange="procesarArchivoJsonImportado(this, false)">
-                </div>
-            </div>
-
-            <div class="modal-section-card" style="margin-bottom:12px;">
-                <h4>Exportar catálogo actual</h4>
-                <p style="font-size:11px; color:#666; margin:0 0 8px 0;">Descarga tus productos y pasillos en JSON.</p>
-                <button class="primary" style="background:#005b26; padding:9px;" onclick="exportarCatalogoActualAJson()">Descargar archivo JSON</button>
-            </div>
-            
-            <button class="primary" style="background:#888; padding:9px;" onclick="cerrarModalGestionCatalogo()">Cerrar</button>
         </div>
     </div>
 

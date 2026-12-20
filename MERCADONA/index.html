@@ -548,17 +548,145 @@
         .filtro-seccion-item { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid #eee; font-size: 13px; }
         .filtro-seccion-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--m-green); }
 
-        .rules-box {
-            background: #1e293b;
-            color: #e2e8f0;
-            padding: 9px;
-            border-radius: 6px;
-            font-family: monospace;
-            font-size: 10px;
-            overflow-x: auto;
-            white-space: pre;
-            margin-top: 6px;
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            z-index: 1050;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        @media (min-width: 768px) {
+            .sheet-backdrop { align-items: center; padding: 16px; }
+        }
+        .sheet-panel {
+            background: #ffffff;
+            width: 100%;
+            max-width: 500px;
+            max-height: 88vh;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -8px 30px rgba(0,0,0,0.25);
+        }
+        @media (min-width: 768px) {
+            .sheet-panel { border-radius: 16px; max-height: 85vh; }
+        }
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+            flex-shrink: 0;
+        }
+        .sheet-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--m-green-dark);
+        }
+        .btn-sheet-close {
+            background: #e2e8f0;
+            color: #1e293b;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-sheet-close:active { background: #cbd5e1; }
+        .sheet-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding: 8px 12px;
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+        .sheet-tab {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            border-radius: 9px;
+            padding: 7px 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .sheet-tab.active {
+            background: var(--m-blue);
+            border-color: var(--m-blue-dark);
+            color: #ffffff;
+        }
+        .sheet-body {
+            padding: 12px 14px;
+            overflow-y: auto;
+            flex: 1 1 auto;
+        }
+        .sheet-footer {
+            padding: 10px 14px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+            flex-shrink: 0;
+        }
+        .cat-chip-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+        .cat-chip-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 11px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .cat-chip-item.active {
+            border-color: var(--m-green);
+            background: #eaf7ed;
+            color: var(--m-green-dark);
+        }
+        .user-perm-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 9px 10px;
             margin-bottom: 8px;
+        }
+        .user-perm-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 6px;
+        }
+        .perm-pill-btn {
+            border: 1px solid #94a3b8;
+            background: #ffffff;
+            color: #334155;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .perm-pill-btn.active {
+            background: var(--m-green);
+            border-color: var(--m-green-dark);
+            color: #ffffff;
         }
 
         #toast {
@@ -639,63 +767,80 @@
         </div>
     </div>
 
-    <div id="modal-gestion-catalogo" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3 style="margin-top:0; color:var(--m-green); font-size:17px;">Gestión de Catálogos</h3>
-            
-            <div class="modal-section-card">
-                <h4>Renombrar catálogo actual</h4>
-                <div style="display:flex; gap:6px;">
-                    <input type="text" id="input-renombrar-catalogo" class="modal-input" style="margin:0; flex:1;" onkeypress="if(event.key==='Enter') guardarNuevoNombreCatalogo()">
-                    <button class="primary" style="margin:0; width:auto; padding: 8px 14px;" onclick="guardarNuevoNombreCatalogo()">Guardar</button>
-                </div>
+        <div id="modal-gestion-catalogo" class="sheet-backdrop hidden" onclick="if(event.target===this) cerrarModalGestionCatalogo()">
+        <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <h3 class="sheet-title">Catálogos y accesos</h3>
+                <button type="button" class="btn-sheet-close" onclick="cerrarModalGestionCatalogo()">✕ Salir</button>
             </div>
 
-            <div class="modal-section-card">
-                <h4>Miembros con acceso a este catálogo</h4>
-                <p id="texto-info-miembros" style="font-size:11px; color:#666; margin:0 0 8px 0;">Cada catálogo tiene sus propios miembros autorizados para entrar y editarlo.</p>
-                <div id="lista-usuarios-autorizados-catalogo" style="max-height: 150px; overflow-y: auto; margin-bottom: 8px;"></div>
-                
-                <div id="controles-admin-miembros" class="hidden">
-                    <div style="display:flex; gap:6px; margin-top:6px;">
-                        <input type="email" id="input-nuevo-miembro-email" class="modal-input" style="margin:0; flex:1; padding:8px; font-size:13px;" placeholder="correo@gmail.com..." onkeypress="if(event.key==='Enter') agregarNuevoMiembroACatalogo()">
-                        <button class="primary" style="margin:0; width:auto; padding: 8px 12px; font-size:13px;" onclick="agregarNuevoMiembroACatalogo()">Añadir</button>
-                    </div>
+            <div class="sheet-tabs">
+                <button type="button" class="sheet-tab active" id="stab-catalogos" onclick="switchSheetTab('catalogos')">Catálogos</button>
+                <button type="button" class="sheet-tab" id="stab-usuarios" onclick="switchSheetTab('usuarios')">Usuarios</button>
+                <button type="button" class="sheet-tab" id="stab-ajustes" onclick="switchSheetTab('ajustes')">Ajustes</button>
+            </div>
 
-                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #cbd5e1;">
-                        <button class="btn-config" style="width:100%; border-radius:8px;" onclick="toggleReglasFirebase()">Reglas dinámicas RTDB (copiar una sola vez en Firebase)</button>
-                        <div id="contenedor-reglas-rtdb" class="hidden">
-                            <div class="rules-box" id="texto-reglas-rtdb">{
-  "rules": {
-    "mercadona": {
-      "usuariosAutorizados": {
-        ".read": "auth != null",
-        ".write": "auth != null && auth.token.email == 'verdeguer279@gmail.com'"
-      },
-      "catalogos": {
-        ".read": "auth != null",
-        "$catId": {
-          ".write": "auth != null && (data.child('miembros').child(auth.token.email.replace('.', '_')).exists() || auth.token.email == 'verdeguer279@gmail.com')"
-        }
-      }
-    }
-  }
-}</div>
-                            <button class="primary" style="padding:7px; font-size:12px; background:#334155;" onclick="copiarReglasRTDB()">Copiar reglas al portapapeles</button>
+            <div class="sheet-body">
+                <!-- PESTAÑA 1: CATÁLOGOS -->
+                <div id="scontent-catalogos">
+                    <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">Selecciona catálogo</div>
+                    <div id="lista-selector-catalogos-rapido" class="cat-chip-list"></div>
+
+                    <div id="card-crear-catalogo-secundario" class="modal-section-card" style="margin-bottom:0;">
+                        <h4>Nuevo catálogo independiente</h4>
+                        <input type="text" id="input-nuevo-catalogo-nombre" class="modal-input" style="margin:0 0 8px 0;" placeholder="Nombre del nuevo catálogo...">
+                        <div style="display:flex; gap:6px;">
+                            <button class="primary" style="margin:0; flex:1; background:var(--m-orange); font-size:12px; padding:9px 6px;" onclick="crearCatalogoSecundario(null)">Crear en blanco</button>
+                            <button class="primary" style="margin:0; flex:1; background:#475569; font-size:12px; padding:9px 6px;" onclick="pedirJsonParaCatalogo('input-nuevo-catalogo-nombre', false)">Importar JSON</button>
+                            <input type="file" id="input-json-secundario" accept=".json" style="display:none;" onchange="procesarArchivoJsonImportado(this, false)">
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="modal-section-card" id="card-cambiar-catalogo">
-                <h4>Cambiar de catálogo activo</h4>
-                <div style="display:flex; gap:6px;">
-                    <select id="select-cambiar-catalogo" class="modal-input" style="margin:0; flex:1;"></select>
-                    <button class="primary" style="margin:0; width:auto; padding: 8px 14px; background:#444;" onclick="cambiarCatalogoActivo()">Cambiar</button>
+                <!-- PESTAÑA 2: USUARIOS -->
+                <div id="scontent-usuarios" class="hidden">
+                    <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">Miembros de este catálogo</div>
+                    <div id="lista-usuarios-autorizados-catalogo" style="max-height:130px; overflow-y:auto; margin-bottom:10px;"></div>
+
+                    <div id="controles-admin-miembros" class="hidden">
+                        <div style="display:flex; gap:6px; margin-bottom:12px;">
+                            <input type="email" id="input-nuevo-miembro-email" class="modal-input" style="margin:0; flex:1; padding:8px; font-size:13px;" placeholder="correo@gmail.com..." onkeypress="if(event.key==='Enter') agregarNuevoMiembroACatalogo()">
+                            <button class="primary" style="margin:0; width:auto; padding:8px 12px; font-size:13px;" onclick="agregarNuevoMiembroACatalogo()">Añadir</button>
+                        </div>
+
+                        <div style="font-size:12px; font-weight:700; color:#005b26; margin-bottom:6px;">Permisos vinculados por usuario</div>
+                        <p style="font-size:11px; color:#64748b; margin:0 0 8px 0;">Pulsa cada catálogo para activar o quitar el acceso del usuario.</p>
+                        <div id="lista-matriz-usuarios-catalogos"></div>
+                    </div>
+                    <p id="texto-info-miembros" class="hidden" style="font-size:11px; color:#64748b; margin:6px 0 0 0;">Solo el administrador puede añadir o quitar usuarios.</p>
+                </div>
+
+                <!-- PESTAÑA 3: AJUSTES -->
+                <div id="scontent-ajustes" class="hidden">
+                    <div class="modal-section-card">
+                        <h4>Renombrar catálogo actual</h4>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" id="input-renombrar-catalogo" class="modal-input" style="margin:0; flex:1;" onkeypress="if(event.key==='Enter') guardarNuevoNombreCatalogo()">
+                            <button class="primary" style="margin:0; width:auto; padding:8px 14px;" onclick="guardarNuevoNombreCatalogo()">Guardar</button>
+                        </div>
+                    </div>
+
+                    <div class="modal-section-card" style="margin-bottom:0;">
+                        <h4>Exportar catálogo actual</h4>
+                        <p style="font-size:11px; color:#64748b; margin:0 0 8px 0;">Descarga tus productos y pasillos en JSON.</p>
+                        <button class="primary" style="background:#005b26; padding:9px;" onclick="exportarCatalogoActualAJson()">Descargar JSON</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="modal-section-card" id="card-crear-catalogo-secundario">
+            <div class="sheet-footer">
+                <button type="button" class="primary" style="background:#334155; padding:10px;" onclick="cerrarModalGestionCatalogo()">Salir</button>
+            </div>
+        </div>
+    </div>
+            </div>
+            </div>
+<div class="modal-section-card" id="card-crear-catalogo-secundario">
                 <h4>Crear catálogo secundario</h4>
                 <p style="font-size:11px; color:#666; margin:0 0 8px 0;">Se creará como un catálogo independiente con sus propios miembros.</p>
                 
@@ -822,7 +967,7 @@
                 
                 <div class="controls-row">
                     <div class="search-wrapper">
-                        <input type="text" id="buscador" class="search-bar" placeholder="Buscar alimento (ej: atun, pan)..." oninput="filtrarCatalogoInstaneamente()" onclick="limpiarAlEnfocarBuscador()" onfocus="limpiarAlEnfocarBuscador()">
+                        <input type="text" id="buscador" class="search-bar" enterkeyhint="search" autocomplete="on" autocorrect="on" placeholder="Buscar alimento (ej: atun, pan)..." oninput="filtrarCatalogoInstaneamente(event)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); ocultarTecladoBuscador(); }" onclick="limpiarAlEnfocarBuscador()" onfocus="limpiarAlEnfocarBuscador()">
                         <button class="clear-search-btn hidden" id="btn-clear-search" onclick="limpiarBusqueda()" title="Limpiar">×</button>
                     </div>
                     <button type="button" class="btn-buscar-static" tabindex="-1">Buscar</button>
@@ -885,6 +1030,85 @@
         let backupEstadoParaDeshacer = null;
         let cierreAutomaticoEnCurso = false;
         let tabActivaActual = 'lista';
+
+
+        let todosLosCatalogosGlobal = {};
+        let usuariosGlobalesMap = {};
+
+        function renderizarMatrizPermisosAdmin() {
+            const cont = document.getElementById('lista-matriz-usuarios-catalogos');
+            if (!cont || !esUsuarioAdministrador()) return;
+
+            const catKeys = Object.keys(todosLosCatalogosGlobal);
+            const userKeys = Object.keys(usuariosGlobalesMap);
+
+            const usuariosCombinados = {};
+            userKeys.forEach(uk => {
+                const u = usuariosGlobalesMap[uk] || {};
+                usuariosCombinados[uk] = {
+                    email: u.email || uk.replace(/_/g, '.'),
+                    catalogos: { ...(u.catalogos || {}) }
+                };
+            });
+
+            catKeys.forEach(ck => {
+                const cat = todosLosCatalogosGlobal[ck] || {};
+                const miembros = cat.miembros || {};
+                Object.entries(miembros).forEach(([mk, mv]) => {
+                    const email = (typeof mv === 'string' && mv.includes('@')) ? mv : mk.replace(/_/g, '.');
+                    if (!usuariosCombinados[mk]) {
+                        usuariosCombinados[mk] = { email: email, catalogos: {} };
+                    }
+                    usuariosCombinados[mk].catalogos[ck] = true;
+                });
+            });
+
+            const entries = Object.entries(usuariosCombinados).filter(([, u]) => !ADMIN_EMAILS.includes((u.email || '').toLowerCase()));
+            if (entries.length === 0) {
+                cont.innerHTML = '<div style="color:#888; font-size:12px; font-style:italic;">Añade un correo arriba para asignar sus catálogos.</div>';
+                return;
+            }
+
+            cont.innerHTML = entries.map(([uk, u]) => {
+                const pillsHtml = catKeys.map(ck => {
+                    const catNombre = (todosLosCatalogosGlobal[ck] && todosLosCatalogosGlobal[ck].nombre) || ck;
+                    const miembrosCat = (todosLosCatalogosGlobal[ck] && todosLosCatalogosGlobal[ck].miembros) || {};
+                    const checked = Boolean(miembrosCat[uk]) || Boolean(u.catalogos && u.catalogos[ck]);
+                    return `
+                        <button type="button" class="perm-pill-btn ${checked ? 'active' : ''}" onclick="toggleVinculoUsuarioCatalogo('${uk}', '${u.email}', '${ck}', ${!checked})">
+                            ${checked ? '✓ ' : '+ '}${catNombre}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="user-perm-card">
+                        <div style="font-size:12px; font-weight:700; color:#0f172a; word-break:break-all;">${u.email}</div>
+                        <div class="user-perm-pills">${pillsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleVinculoUsuarioCatalogo(userKey, email, catKey, permitido) {
+            if (!esUsuarioAdministrador()) return;
+            const updates = {};
+            if (permitido) {
+                updates[`mercadona/catalogos/${catKey}/miembros/${userKey}`] = email;
+                updates[`mercadona/usuariosAutorizados/${userKey}/email`] = email;
+                updates[`mercadona/usuariosAutorizados/${userKey}/rol`] = 'user';
+                updates[`mercadona/usuariosAutorizados/${userKey}/catalogos/${catKey}`] = true;
+            } else {
+                updates[`mercadona/catalogos/${catKey}/miembros/${userKey}`] = null;
+                updates[`mercadona/usuariosAutorizados/${userKey}/catalogos/${catKey}`] = null;
+            }
+
+            firebaseDb.ref().update(updates).then(() => {
+                mostrarToast(permitido ? `Acceso a ${catKey} activado para ${email}` : `Acceso a ${catKey} revocado para ${email}`);
+            }).catch(err => {
+                alert("Error actualizando permisos: " + err.message);
+            });
+        }
 
         function esUsuarioAdministrador() {
             if (!currentUser || !currentUser.email) return false;
@@ -1095,9 +1319,8 @@
                 const cat = nodosCatalogos[clave];
                 const miembros = cat.miembros || {};
                 const esMiembroDeEsteCatalogo = Boolean(miembros[userEmailKey]) || (cat.creador || '').toLowerCase() === userEmail;
-                const esFamiliaBase2014 = (clave.toLowerCase().includes('2014') && emailsFamiliaBase.includes(userEmailKey));
 
-                if (esMiembroDeEsteCatalogo || esFamiliaBase2014 || esAdmin) {
+                if (esMiembroDeEsteCatalogo || esAdmin) {
                     catalogosAccesibles[clave] = cat;
                     if (esMiembroDeEsteCatalogo && miembros[userEmailKey] === true) {
                         firebaseDb.ref(`mercadona/catalogos/${clave}/miembros/${userEmailKey}`).set(userEmail);
@@ -1112,13 +1335,13 @@
                 if (preferida && catalogosAccesibles[preferida]) {
                     idCatalogoActual = preferida;
                 } else {
-                    const clave2014 = claves.find(k => k.toLowerCase().includes('2014'));
-                    idCatalogoActual = clave2014 || claves[0];
+                    localStorage.removeItem(`mercadona_catalogo_pref_${userEmailKey}`);
+                    idCatalogoActual = claves[0];
                 }
 
                 nombreCatalogoActual = catalogosAccesibles[idCatalogoActual].nombre || idCatalogoActual;
                 iniciarAppCatalogo();
-            } else if (emailsFamiliaBase.includes(userEmailKey)) {
+            } else if (esAdmin) {
                 inicializarCatalogoBase2014(userEmail);
             } else if (esAdmin) {
                 document.getElementById('loading-screen').classList.add('hidden');
@@ -1198,8 +1421,61 @@
                 }
             }, manejarError);
 
+            firebaseDb.ref('mercadona/catalogos').on('value', snap => {
+                todosLosCatalogosGlobal = snap.val() || {};
+                const userEmail = (currentUser.email || '').toLowerCase().trim();
+                const userEmailKey = sanitizeEmail(userEmail);
+                const esAdmin = ADMIN_EMAILS.includes(userEmail);
+
+                const nuevosAccesibles = {};
+                Object.keys(todosLosCatalogosGlobal).forEach(clave => {
+                    const cat = todosLosCatalogosGlobal[clave] || {};
+                    const miembros = cat.miembros || {};
+                    const esMiembro = Boolean(miembros[userEmailKey]) || (cat.creador || '').toLowerCase() === userEmail;
+                    if (esMiembro || esAdmin) {
+                        nuevosAccesibles[clave] = cat;
+                    }
+                });
+                catalogosAccesibles = nuevosAccesibles;
+
+                if (!esAdmin && !catalogosAccesibles[idCatalogoActual]) {
+                    const restantes = Object.keys(catalogosAccesibles);
+                    if (restantes.length > 0) {
+                        idCatalogoActual = restantes[0];
+                        nombreCatalogoActual = catalogosAccesibles[idCatalogoActual].nombre || idCatalogoActual;
+                        localStorage.setItem(`mercadona_catalogo_pref_${userEmailKey}`, idCatalogoActual);
+                        iniciarAppCatalogo();
+                        return;
+                    } else {
+                        localStorage.removeItem(`mercadona_catalogo_pref_${userEmailKey}`);
+                        auth.signOut().then(() => {
+                            mostrarAccesoDenegado("Ya no tienes catálogos asignados.");
+                        });
+                        return;
+                    }
+                }
+
+                renderizarMatrizPermisosAdmin();
+            });
+
+            firebaseDb.ref('mercadona/usuariosAutorizados').on('value', snap => {
+                usuariosGlobalesMap = snap.val() || {};
+                renderizarMatrizPermisosAdmin();
+            });
+
             firebaseDb.ref(`${basePath}/miembros`).on('value', snap => {
                 miembrosCatalogoActual = snap.val() || {};
+                const esAdmin = esUsuarioAdministrador();
+                const userEmail = (currentUser.email || '').toLowerCase().trim();
+                const userEmailKey = sanitizeEmail(userEmail);
+                const sigueAutorizado = esAdmin || Boolean(miembrosCatalogoActual[userEmailKey]);
+                if (!sigueAutorizado) {
+                    localStorage.removeItem(`mercadona_catalogo_pref_${userEmailKey}`);
+                    auth.signOut().then(() => {
+                        mostrarAccesoDenegado(`Tu acceso al catálogo "${nombreCatalogoActual}" ha sido revocado.`);
+                    });
+                    return;
+                }
                 renderizarMiembrosEnModal();
             }, manejarError);
 
@@ -1252,6 +1528,53 @@
             }, manejarError);
         }
 
+
+        function switchSheetTab(tab) {
+            ['catalogos', 'usuarios', 'ajustes'].forEach(t => {
+                const btn = document.getElementById(`stab-${t}`);
+                const sec = document.getElementById(`scontent-${t}`);
+                if (btn) btn.classList.toggle('active', t === tab);
+                if (sec) sec.classList.toggle('hidden', t !== tab);
+            });
+        }
+
+        function renderizarListaCatalogosRapida() {
+            const cont = document.getElementById('lista-selector-catalogos-rapido');
+            if (!cont) return;
+            const claves = Object.keys(catalogosAccesibles);
+            if (claves.length === 0) {
+                cont.innerHTML = '<div style="color:#64748b; font-size:12px;">No hay catálogos disponibles.</div>';
+                return;
+            }
+            cont.innerHTML = claves.map(k => {
+                const cat = catalogosAccesibles[k] || {};
+                const nombre = cat.nombre || k;
+                const activa = k === idCatalogoActual;
+                return `
+                    <div class="cat-chip-item ${activa ? 'active' : ''}" onclick="seleccionarCatalogoDirecto('${k}')">
+                        <span>${nombre}</span>
+                        <span>${activa ? '✓ Activo' : 'Cambiar'}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function seleccionarCatalogoDirecto(clave) {
+            if (!clave || !catalogosAccesibles[clave]) {
+                mostrarToast("No tienes acceso a ese catálogo.");
+                return;
+            }
+            if (clave === idCatalogoActual) {
+                cerrarModalGestionCatalogo();
+                return;
+            }
+            idCatalogoActual = clave;
+            nombreCatalogoActual = catalogosAccesibles[clave].nombre || clave;
+            cerrarModalGestionCatalogo();
+            mostrarToast(`Catálogo: ${nombreCatalogoActual}`);
+            iniciarAppCatalogo();
+        }
+
         function abrirModalGestionCatalogo() {
             document.getElementById('input-renombrar-catalogo').value = nombreCatalogoActual;
             document.getElementById('input-nuevo-catalogo-nombre').value = '';
@@ -1272,20 +1595,12 @@
                 infoMiembros.innerText = "Solo el administrador puede añadir o eliminar miembros de este catálogo.";
             }
 
-            const select = document.getElementById('select-cambiar-catalogo');
-            select.innerHTML = '';
-            const claves = Object.keys(catalogosAccesibles);
-            
-            claves.forEach(k => {
-                const opt = document.createElement('option');
-                opt.value = k;
-                opt.innerText = catalogosAccesibles[k].nombre || k;
-                if (k === idCatalogoActual) opt.selected = true;
-                select.appendChild(opt);
-            });
-
-            document.getElementById('card-cambiar-catalogo').style.display = claves.length > 1 ? 'block' : 'none';
+            const infoMsg = document.getElementById('texto-info-miembros');
+            if (infoMsg) infoMsg.classList.toggle('hidden', esAdmin);
+            switchSheetTab('catalogos');
+            renderizarListaCatalogosRapida();
             renderizarMiembrosEnModal();
+            renderizarMatrizPermisosAdmin();
             document.getElementById('modal-gestion-catalogo').classList.remove('hidden');
         }
 
@@ -1345,10 +1660,12 @@
             const emailKey = sanitizeEmail(email);
             const basePath = getCatalogBasePath();
 
-            Promise.all([
-                firebaseDb.ref(`${basePath}/miembros/${emailKey}`).set(email),
-                firebaseDb.ref(`mercadona/usuariosAutorizados/${emailKey}`).set({ email: email, rol: 'user' })
-            ]).then(() => {
+            const updates = {};
+            updates[`${basePath}/miembros/${emailKey}`] = email;
+            updates[`mercadona/usuariosAutorizados/${emailKey}/email`] = email;
+            updates[`mercadona/usuariosAutorizados/${emailKey}/rol`] = 'user';
+            updates[`mercadona/usuariosAutorizados/${emailKey}/catalogos/${idCatalogoActual}`] = true;
+            firebaseDb.ref().update(updates).then(() => {
                 inp.value = '';
                 mostrarToast(`${email} autorizado en "${nombreCatalogoActual}"`);
             }).catch(err => {
@@ -1416,9 +1733,18 @@
         }
 
         function cambiarCatalogoActivo() {
+            const clavesAccesibles = Object.keys(catalogosAccesibles);
+            if (clavesAccesibles.length <= 1) {
+                mostrarToast("Solo tienes acceso a este catálogo.");
+                return;
+            }
             const select = document.getElementById('select-cambiar-catalogo');
             const nuevaClave = select.value;
-            if (!nuevaClave || nuevaClave === idCatalogoActual) return;
+            if (!nuevaClave || !catalogosAccesibles[nuevaClave]) {
+                mostrarToast("No tienes permiso para cambiar a ese catálogo.");
+                return;
+            }
+            if (nuevaClave === idCatalogoActual) return;
 
             idCatalogoActual = nuevaClave;
             nombreCatalogoActual = catalogosAccesibles[nuevaClave].nombre || nuevaClave;
@@ -1606,10 +1932,38 @@
             mostrarToast("Catálogo descargado en JSON");
         }
 
-        function filtrarCatalogoInstaneamente() {
+        function ocultarTecladoBuscador() {
+            const b = document.getElementById('buscador');
+            if (b && document.activeElement === b) {
+                b.blur();
+            }
+        }
+
+        function filtrarCatalogoInstaneamente(e) {
             toggleClearSearchBtn();
             renderizarCatalogo();
+            // Si el usuario pulsa una sugerencia del teclado móvil (insertReplacementText)
+            if (e && e.inputType === 'insertReplacementText') {
+                setTimeout(ocultarTecladoBuscador, 60);
+            }
         }
+
+        // Ocultar teclado automáticamente al tocar cualquier espacio fuera del buscador
+        document.addEventListener('touchstart', (e) => {
+            const b = document.getElementById('buscador');
+            if (!b || document.activeElement !== b) return;
+            if (e.target !== b && e.target.id !== 'btn-clear-search') {
+                b.blur();
+            }
+        }, { passive: true });
+
+        document.addEventListener('mousedown', (e) => {
+            const b = document.getElementById('buscador');
+            if (!b || document.activeElement !== b) return;
+            if (e.target !== b && e.target.id !== 'btn-clear-search') {
+                b.blur();
+            }
+        });
 
         function toggleClearSearchBtn() {
             const buscador = document.getElementById('buscador');

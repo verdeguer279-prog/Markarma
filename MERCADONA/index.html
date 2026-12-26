@@ -1065,19 +1065,21 @@
 
         function toggleVinculoUsuarioCatalogo(userKey, email, catKey, permitido) {
             if (!esUsuarioAdministrador()) return;
+            const emailNormalizado = (email || '').trim().toLowerCase();
+            const emailKey = sanitizeEmail(emailNormalizado);
             const updates = {};
             if (permitido) {
-                updates[`mercadona/catalogos/${catKey}/miembros/${userKey}`] = email;
-                updates[`mercadona/usuariosAutorizados/${userKey}/email`] = email;
-                updates[`mercadona/usuariosAutorizados/${userKey}/rol`] = 'user';
-                updates[`mercadona/usuariosAutorizados/${userKey}/catalogos/${catKey}`] = true;
+                updates[`mercadona/catalogos/${catKey}/miembros/${emailKey}`] = emailNormalizado;
+                updates[`mercadona/usuariosAutorizados/${emailKey}/email`] = emailNormalizado;
+                updates[`mercadona/usuariosAutorizados/${emailKey}/rol`] = 'user';
+                updates[`mercadona/usuariosAutorizados/${emailKey}/catalogos/${catKey}`] = true;
             } else {
-                updates[`mercadona/catalogos/${catKey}/miembros/${userKey}`] = null;
-                updates[`mercadona/usuariosAutorizados/${userKey}/catalogos/${catKey}`] = null;
+                updates[`mercadona/catalogos/${catKey}/miembros/${emailKey}`] = null;
+                updates[`mercadona/usuariosAutorizados/${emailKey}/catalogos/${catKey}`] = null;
             }
 
             firebaseDb.ref().update(updates).then(() => {
-                mostrarToast(permitido ? `Acceso a ${catKey} activado para ${email}` : `Acceso a ${catKey} revocado para ${email}`);
+                mostrarToast(permitido ? `Acceso a ${catKey} activado para ${emailNormalizado}` : `Acceso a ${catKey} revocado para ${emailNormalizado}`);
             }).catch(err => {
                 alert("Error actualizando permisos: " + err.message);
             });
@@ -1132,6 +1134,16 @@
             t.innerText = mensaje;
             t.classList.add('show');
             setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        function mostrarErrorFirebase(err, accion) {
+            const code = err && err.code ? err.code : 'ERROR_FIREBASE';
+            const message = err && err.message ? err.message : String(err || 'Error desconocido');
+            const permisoDenegado = code === 'PERMISSION_DENIED' || /PERMISSION_DENIED/i.test(message);
+            const detalle = permisoDenegado
+                ? 'Falta permiso de escritura en este catálogo.'
+                : accion;
+            alert(`${detalle}\nError real de Firebase: ${code}: ${message}`);
         }
 
         function mostrarAccesoDenegado(mensaje) {
@@ -1746,7 +1758,7 @@
                     return;
                 }
                 const userEmailKey = sanitizeEmail(currentUser.email);
-                const miembrosMap = { [userEmailKey]: currentUser.email };
+                const miembrosMap = { [userEmailKey]: (currentUser.email || '').trim().toLowerCase() };
                 guardarNodoCatalogoEnFirebase(clave, nombre, miembrosMap, contenidoJson, () => {
                     document.getElementById('onboarding-screen').classList.add('hidden');
                     idCatalogoActual = clave;
@@ -1778,7 +1790,7 @@
 
                 // Cada catálogo secundario nace solo con el administrador; luego se añaden sus miembros propios
                 const userEmailKey = sanitizeEmail(currentUser.email);
-                const miembrosPropios = { [userEmailKey]: currentUser.email };
+                const miembrosPropios = { [userEmailKey]: (currentUser.email || '').trim().toLowerCase() };
 
                 guardarNodoCatalogoEnFirebase(clave, nombre, miembrosPropios, contenidoJson, () => {
                     cerrarModalGestionCatalogo();
@@ -2000,6 +2012,8 @@
             }).then(() => {
                 cantidadesSeleccionadas[key] = 1;
                 mostrarToast(`${qty} × "${nombre}" añadido`);
+            }).catch(err => {
+                mostrarErrorFirebase(err, 'No se pudo añadir el producto a la lista.');
             });
         }
 
@@ -2286,14 +2300,21 @@
             if (newQty <= 0) {
                 firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}`).remove().then(() => {
                     verificarSiTodosTachados();
+                    mostrarToast("Eliminado de la lista");
+                }).catch(err => {
+                    mostrarErrorFirebase(err, 'No se pudo eliminar el producto de la lista.');
                 });
-                mostrarToast("Eliminado de la lista");
             } else {
                 if (currentQty === 0) {
-                    firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}`).set({ comprado: false, cantidad: newQty });
-                    mostrarToast("Añadido");
+                    firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}`).set({ comprado: false, cantidad: newQty }).then(() => {
+                        mostrarToast("Añadido");
+                    }).catch(err => {
+                        mostrarErrorFirebase(err, 'No se pudo añadir el producto a la lista.');
+                    });
                 } else {
-                    firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}/cantidad`).set(newQty);
+                    firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}/cantidad`).set(newQty).catch(err => {
+                        mostrarErrorFirebase(err, 'No se pudo cambiar la cantidad.');
+                    });
                 }
             }
         }
@@ -2313,13 +2334,12 @@
         function toggleCarrito(idProducto, estadoActual) {
             const basePath = getCatalogBasePath();
             const nuevoEstado = !estadoActual;
-            if (datosListaActual && datosListaActual.productos && datosListaActual.productos[idProducto]) {
-                datosListaActual.productos[idProducto].comprado = nuevoEstado;
-            }
             firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}/comprado`).set(nuevoEstado).then(() => {
                 if (nuevoEstado) {
                     verificarSiTodosTachados();
                 }
+            }).catch(err => {
+                mostrarErrorFirebase(err, 'No se pudo cambiar el estado del producto.');
             });
         }
 
@@ -2328,8 +2348,10 @@
             const basePath = getCatalogBasePath();
             firebaseDb.ref(`${basePath}/listaActiva/productos/${idProducto}`).remove().then(() => {
                 verificarSiTodosTachados();
+                mostrarToast("Quitado de la lista");
+            }).catch(err => {
+                mostrarErrorFirebase(err, 'No se pudo quitar el producto de la lista.');
             });
-            mostrarToast("Quitado de la lista");
         }
 
         function abrirModalParaCrearNuevoAlimento() {
